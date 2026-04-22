@@ -95,8 +95,8 @@ export default function MarketingAssistantPage() {
       {/* 主内容区 */}
       <main className="container mx-auto px-6 py-6">
         {activeTab === 'dashboard' && !selectedCustomerId && (
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div className="xl:col-span-2">
+          <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+            <div className="xl:col-span-3">
               <HomeAIDashboard
                 dailyRecommendations={mockDailyRecommendations}
                 marketInsight={mockMarketInsight}
@@ -111,8 +111,8 @@ export default function MarketingAssistantPage() {
         )}
 
         {activeTab === 'customers' && !selectedCustomerId && (
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div className="xl:col-span-2">
+          <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+            <div className="xl:col-span-3">
               <CustomerListEnhanced
                 customers={mockCustomers}
                 recommendations={mockDailyRecommendations}
@@ -126,14 +126,14 @@ export default function MarketingAssistantPage() {
         )}
 
         {activeTab === 'assistant' && !selectedCustomerId && (
-          <div className="max-w-2xl mx-auto">
+          <div className="max-w-xl mx-auto">
             <AIChatAssistant />
           </div>
         )}
 
         {selectedCustomerId && selectedCustomer && (
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div className="xl:col-span-2">
+          <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+            <div className="xl:col-span-3">
               <CustomerDetail
                 customer={selectedCustomer}
                 recommendationCase={getRecommendationCase(selectedCustomerId)}
