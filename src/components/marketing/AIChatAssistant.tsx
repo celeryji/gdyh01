@@ -37,50 +37,24 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       content: customerContext
         ? `您好！我是您的AI经营副驾 💼
 
-基于「${customerContext.customerName}」的信息，我可以为您提供：
+基于「${customerContext.customerName}」的信息：
 
-📊 客户画像分析
-• 资产配置现状与优化空间
-• 风险偏好与产品匹配度
-• 近期资金变动与关注点
+① 分析客户资产配置
+② 推荐适合产品
+③ 生成营销话术
+④ 处理客户异议
 
-💡 精准营销建议
-• 推荐产品及核心卖点
-• 说服路径与证据链
-• 客户可能异议及应对
-
-📝 营销物料支持
-• 开场话术模板
-• 产品说明卡
-• 朋友圈推广文案
-
-🔔 跟进提醒
-• 下次联系时间建议
-• 重点关注事项
+客户：${customerContext.customerName} | ${customerContext.riskLevel} | ${customerContext.totalAssets.toLocaleString()}元
 
 请问有什么可以帮您？`
         : `您好！我是光大银行AI经营副驾 💼
 
 我可以帮助您：
 
-📊 客户经营分析
-• 客户画像与资产配置
-• 优先级排序建议
-• 近期关键变化提醒
-
-💡 营销策略支持
-• 产品推荐与卖点提炼
-• 话术生成与优化
-• 异议处理方案
-
-📝 物料快速生成
-• 开场话术
-• 产品说明
-• 朋友圈文案
-
-🔔 智能跟进建议
-• 最佳联系时机
-• 后续动作推荐
+① 客户经营建议
+② 产品推荐
+③ 话术生成
+④ 营销策略
 
 请告诉我您的需求！`,
       timestamp: new Date(0), // 使用固定时间避免 hydration mismatch
