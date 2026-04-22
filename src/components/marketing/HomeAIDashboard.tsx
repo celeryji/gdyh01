@@ -208,7 +208,7 @@ export function HomeAIDashboard({
                   {material.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded"
+                      className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded whitespace-nowrap"
                     >
                       {tag}
                     </span>

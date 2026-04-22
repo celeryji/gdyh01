@@ -241,17 +241,18 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 
         {/* 快捷问题 */}
         {messages.length === 1 && (
-          <div className="px-4 pb-2">
-            <div className="flex flex-wrap gap-2">
+          <div className="px-4 pb-3 border-b">
+            <p className="text-xs text-gray-500 mb-2">快捷问题：</p>
+            <div className="grid grid-cols-2 gap-2">
               {QUICK_QUESTIONS.map((question) => (
                 <Button
                   key={question}
                   variant="outline"
                   size="sm"
                   onClick={() => handleQuickQuestion(question)}
-                  className="text-xs h-7"
+                  className="text-xs h-8 justify-start text-left truncate"
                 >
-                  {question}
+                  <span className="truncate">{question}</span>
                 </Button>
               ))}
             </div>

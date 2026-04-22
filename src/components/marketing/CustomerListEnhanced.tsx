@@ -151,7 +151,7 @@ export function CustomerListEnhanced({
                 className="pl-10"
               />
             </div>
-            <div className="flex gap-2 flex-wrap">
+            <div className="grid grid-cols-3 gap-2">
               <Button
                 variant={filterType === 'all' ? 'default' : 'outline'}
                 size="sm"

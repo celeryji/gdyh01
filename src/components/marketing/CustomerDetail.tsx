@@ -409,13 +409,14 @@ export function CustomerDetail({
               <CardTitle className="text-lg">开场建议</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex gap-2 mb-4">
+              <div className="grid grid-cols-3 gap-2 mb-4">
                 {['服务型', '专业型', '关系维护型'].map((style) => (
                   <Button
                     key={style}
                     variant={selectedStyle === style ? 'default' : 'outline'}
                     size="sm"
                     onClick={() => setSelectedStyle(style)}
+                    className="text-sm"
                   >
                     {style}
                   </Button>
@@ -527,7 +528,7 @@ export function CustomerDetail({
                       {material.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded"
+                          className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded whitespace-nowrap"
                         >
                           {tag}
                         </span>
