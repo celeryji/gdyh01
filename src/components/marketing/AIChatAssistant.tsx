@@ -300,6 +300,53 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
 
       {/* 消息列表 */}
       <CardContent className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
+        {/* 欢迎引导卡片 - 只有初始消息时显示 */}
+        {messages.length === 1 && (
+          <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-100 mb-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Sparkles className="h-4 w-4 text-blue-600" />
+              <span className="text-sm font-medium text-blue-800">AI经营副驾</span>
+            </div>
+            <p className="text-xs text-slate-600 mb-3">
+              我可以帮您分析客户、生成营销话术、解答产品问题。请选择下方快捷问题或直接输入您的问题。
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs h-8 bg-white/80 hover:bg-white border-slate-200 justify-start"
+                onClick={() => setInput('分析这位客户的资产配置情况')}
+              >
+                分析客户资产配置
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs h-8 bg-white/80 hover:bg-white border-slate-200 justify-start"
+                onClick={() => setInput('生成产品推荐话术')}
+              >
+                生成产品推荐话术
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs h-8 bg-white/80 hover:bg-white border-slate-200 justify-start"
+                onClick={() => setInput('这位客户有什么投资风险需要注意？')}
+              >
+                投资风险提示
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs h-8 bg-white/80 hover:bg-white border-slate-200 justify-start"
+                onClick={() => setInput('如何应对客户关于收益率的异议？')}
+              >
+                异议处理建议
+              </Button>
+            </div>
+          </div>
+        )}
+
         {messages.map((message) => (
           <div
             key={message.id}
