@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Send, Bot, User, Loader2, Sparkles, MessageCircle } from 'lucide-react';
 
 interface Message {
@@ -217,7 +216,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       {/* 消息区域 */}
       <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
         {/* 对话列表 */}
-        <ScrollArea className="flex-1 px-4 py-4">
+        <div className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400">
           <div className="space-y-4">
             {messages.map((message) => (
               <div
@@ -283,7 +282,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
             )}
             <div ref={messagesEndRef} />
           </div>
-        </ScrollArea>
+        </div>
 
         {/* 快捷问题 */}
         {messages.length === 1 && (
