@@ -322,9 +322,7 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-slate-800">
-                        {note.next_step
-                          ? note.next_step.split(' - ')[0]
-                          : note.meeting_topic || '产品咨询'}
+                        {note.next_step || note.meeting_topic || '产品咨询'}
                       </span>
                       <span className="text-xs text-slate-400">
                         {formatDate(note.created_at)}
@@ -371,12 +369,6 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                       </Badge>
                     )}
                   </div>
-                  {note.next_step && (
-                    <p className="text-sm text-slate-700">
-                      <span className="font-medium">建议：</span>
-                      {note.next_step}
-                    </p>
-                  )}
                   {editingNoteId === note.id ? (
                     <div className="mt-2 space-y-2">
                       <Textarea
