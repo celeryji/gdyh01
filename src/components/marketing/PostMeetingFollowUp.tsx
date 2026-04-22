@@ -345,9 +345,42 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                 onChange={(e) => setSummaryDraft(e.target.value)}
                 className="min-h-[200px] font-mono text-sm"
               />
-              <p className="text-xs text-gray-500">
-                请检查并修改纪要内容，确认无误后可保存
-              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    setIsSaving(true);
+                    try {
+                      const res = await fetch('/api/meeting-notes', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          customer_id: customer.id,
+                          customer_name: customer.name,
+                          meeting_topic: recommendationCase?.reason || '产品咨询与资产配置建议',
+                          summary_draft: summaryDraft,
+                        }),
+                      });
+                      const result = await res.json();
+                      if (result.success) {
+                        alert('纪要已保存');
+                        await loadHistoryNotes();
+                      }
+                    } catch {
+                      alert('保存失败');
+                    } finally {
+                      setIsSaving(false);
+                    }
+                  }}
+                  disabled={isSaving}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  保存纪要
+                </Button>
+                <p className="text-xs text-gray-500 self-center">
+                  填写下方反馈可获取个性化建议
+                </p>
+              </div>
             </div>
           )}
         </CardContent>
