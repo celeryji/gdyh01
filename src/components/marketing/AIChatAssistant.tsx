@@ -271,27 +271,25 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
         </div>
 
         {/* 快捷问题 */}
-        {messages.length === 1 && (
-          <div className="px-4 py-3 bg-slate-100 border-t border-slate-200">
-            <div className="flex items-center gap-2 mb-3">
-              <MessageCircle className="h-3.5 w-3.5 text-slate-500" />
-              <span className="text-xs font-medium text-slate-600">快捷问题</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {QUICK_QUESTIONS.map((question) => (
-                <Button
-                  key={question}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleQuickQuestion(question)}
-                  className="text-xs h-9 justify-start text-left truncate bg-white hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 shadow-sm"
-                >
-                  <span className="truncate">{question}</span>
-                </Button>
-              ))}
-            </div>
+        <div className="px-4 py-3 bg-slate-100 border-t border-slate-200">
+          <div className="flex items-center gap-2 mb-3">
+            <MessageCircle className="h-3.5 w-3.5 text-slate-500" />
+            <span className="text-xs font-medium text-slate-600">快捷问题</span>
           </div>
-        )}
+          <div className="grid grid-cols-2 gap-2">
+            {QUICK_QUESTIONS.map((question) => (
+              <Button
+                key={question}
+                variant="outline"
+                size="sm"
+                onClick={() => handleQuickQuestion(question)}
+                className="text-xs h-9 justify-start text-left truncate bg-white hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 shadow-sm"
+              >
+                <span className="truncate">{question}</span>
+              </Button>
+            ))}
+          </div>
+        </div>
 
         {/* 输入区域 */}
         <div className="p-4 bg-white border-t border-slate-200 rounded-b-lg">
