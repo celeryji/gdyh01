@@ -57,13 +57,21 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 ④ 营销策略
 
 请告诉我您的需求！`,
-      timestamp: new Date(),
+      timestamp: new Date(0), // 使用固定时间避免 hydration mismatch
     },
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+  const [mountedTime, setMountedTime] = useState<Date | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+    setMountedTime(new Date());
+    scrollToBottom();
+  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -236,10 +244,17 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
                         : 'text-slate-400'
                     }`}
                   >
-                    {message.timestamp.toLocaleTimeString('zh-CN', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {isClient && mountedTime && message.timestamp.getTime() === 0
+                      ? mountedTime.toLocaleTimeString('zh-CN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : isClient && message.timestamp.getTime() !== 0
+                      ? message.timestamp.toLocaleTimeString('zh-CN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : null}
                   </p>
                 </div>
 
