@@ -4,11 +4,11 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: '新应用 | 扣子编程',
-    template: '%s | 扣子编程',
+    default: '光大银行营销助手系统',
+    template: '%s | 光大银行营销助手',
   },
   description:
-    '扣子编程是一款一站式云端 Vibe Coding 开发平台。通过对话轻松构建智能体、工作流和网站，实现从创意到上线的无缝衔接。',
+    '光大银行客户经理经营操作系统 - 智能营销辅助系统，提供精准日程、推荐案件、说服逻辑生成等专业功能。',
   keywords: [
     '扣子编程',
     'Coze Code',
