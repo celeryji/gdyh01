@@ -185,9 +185,9 @@ export function HomeAIDashboard({
             {dailyMaterials.map((material) => (
               <div
                 key={material.id}
-                className="p-4 bg-white rounded-lg border border-gray-200 hover:border-green-300 transition-colors"
+                className="p-4 bg-white rounded-lg border border-gray-200 hover:border-green-300 transition-all duration-200 group relative"
               >
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2">
                   <Badge variant="outline" className="text-xs">
                     {material.type}
                   </Badge>
@@ -195,16 +195,24 @@ export function HomeAIDashboard({
                     variant="ghost"
                     size="sm"
                     onClick={() => copyToClipboard(material.content)}
-                    className="h-8 px-2"
+                    className="h-7 px-2 text-xs"
                   >
                     <Copy className="h-3 w-3 mr-1" />
                     复制
                   </Button>
                 </div>
-                <p className="text-sm text-gray-700 whitespace-pre-wrap line-clamp-4">
-                  {material.content}
-                </p>
-                <div className="flex flex-wrap gap-1 mt-3">
+                {/* 内容区域 - 固定高度，悬停时展开 */}
+                <div className="relative">
+                  <p 
+                    className="text-sm text-gray-700 whitespace-pre-wrap line-clamp-5 max-h-32 overflow-hidden group-hover:max-h-none group-hover:line-clamp-none transition-all duration-300 cursor-default"
+                    title={material.content}
+                  >
+                    {material.content}
+                  </p>
+                  {/* 渐变遮罩 - 悬停时隐藏 */}
+                  <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white to-transparent group-hover:hidden pointer-events-none" />
+                </div>
+                <div className="flex flex-wrap gap-1 mt-2">
                   {material.tags.map((tag) => (
                     <span
                       key={tag}
