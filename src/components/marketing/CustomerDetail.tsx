@@ -28,6 +28,7 @@ import {
   AIAssistantSuggestion,
   MarketingMaterial,
 } from '@/types/marketing';
+import { PostMeetingFollowUp } from './PostMeetingFollowUp';
 import { useState } from 'react';
 
 interface CustomerDetailProps {
@@ -152,11 +153,12 @@ export function CustomerDetail({
 
       {/* AI 会前副驾标签页 */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="overview">客户变化</TabsTrigger>
           <TabsTrigger value="recommendation">推荐案件</TabsTrigger>
           <TabsTrigger value="scripts">话术辅助</TabsTrigger>
           <TabsTrigger value="materials">物料支持</TabsTrigger>
+          <TabsTrigger value="followup">会后跟进</TabsTrigger>
         </TabsList>
 
         {/* 客户近期变化 */}
@@ -539,6 +541,14 @@ export function CustomerDetail({
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* 会后跟进 */}
+        <TabsContent value="followup">
+          <PostMeetingFollowUp
+            customer={customer}
+            recommendationCase={recommendationCase}
+          />
         </TabsContent>
       </Tabs>
     </div>

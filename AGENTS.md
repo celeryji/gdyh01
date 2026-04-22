@@ -29,6 +29,11 @@
    - 上下文理解
    - 专业营销建议
 
+5. **营销后自动推进**
+   - 自动生成沟通纪要草稿
+   - 极轻反馈输入（客户关注点 + 进展选择）
+   - 下一步建议（智能推荐后续动作）
+
 ## 技术栈
 
 - **Framework**: Next.js 16 (App Router)
@@ -51,10 +56,11 @@ src/
 │   └── globals.css               # 全局样式
 ├── components/
 │   └── marketing/
-│       ├── HomeAIDashboard.tsx   # 首页 AI 总览
+│       ├── HomeAIDashboard.tsx      # 首页 AI 总览
 │       ├── CustomerListEnhanced.tsx # 客户列表增强
-│       ├── CustomerDetail.tsx     # 单客详情页
-│       └── AIChatAssistant.tsx   # AI 对话助手
+│       ├── CustomerDetail.tsx       # 单客详情页
+│       ├── PostMeetingFollowUp.tsx   # 营销后自动推进
+│       └── AIChatAssistant.tsx       # AI 对话助手
 ├── data/
 │   └── mockData.ts               # 模拟数据
 └── types/
