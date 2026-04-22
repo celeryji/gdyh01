@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -67,24 +67,24 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
   const [mountedTime, setMountedTime] = useState<Date | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
+  const [isSpeechSupported, setIsSpeechSupported] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // 检查浏览器是否支持语音识别
-  const SpeechRecognitionAPI = typeof window !== 'undefined' 
-    ? (window.SpeechRecognition || window.webkitSpeechRecognition) 
-    : null;
+  const isRecordingRef = useRef(false); // 使用 ref 跟踪录音状态，避免闭包问题
 
   useEffect(() => {
     setIsClient(true);
     setMountedTime(new Date());
     scrollToBottom();
 
-    // 初始化语音识别（只初始化一次）
-    if (SpeechRecognitionAPI) {
-      const recognition = new SpeechRecognitionAPI();
+    // 检查并初始化语音识别
+    const SpeechRecognitionCtor = (window as typeof window & { SpeechRecognition?: typeof SpeechRecognition; webkitSpeechRecognition?: typeof SpeechRecognition }).SpeechRecognition || (window as typeof window & { webkitSpeechRecognition?: typeof SpeechRecognition }).webkitSpeechRecognition;
+    
+    if (SpeechRecognitionCtor) {
+      setIsSpeechSupported(true);
+      const recognition = new SpeechRecognitionCtor();
       recognition.continuous = true;
       recognition.interimResults = true;
       recognition.lang = 'zh-CN';
@@ -114,24 +114,35 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 
       recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
         console.error('Speech recognition error:', event.error);
+        isRecordingRef.current = false;
         setIsRecording(false);
         setRecordingTime(0);
         if (recordingTimerRef.current) {
           clearInterval(recordingTimerRef.current);
         }
         setInput((prev) => prev.replace(/🎤.*$/, ''));
-        if (event.error !== 'no-speech') {
+        if (event.error !== 'no-speech' && event.error !== 'aborted') {
           alert('语音识别出错，请重试');
         }
       };
 
       recognition.onend = () => {
-        setIsRecording(false);
-        setRecordingTime(0);
-        if (recordingTimerRef.current) {
-          clearInterval(recordingTimerRef.current);
+        if (isRecordingRef.current) {
+          // 如果还在录音状态，重启识别
+          try {
+            recognition.start();
+          } catch {
+            isRecordingRef.current = false;
+            setIsRecording(false);
+          }
+        } else {
+          setIsRecording(false);
+          setRecordingTime(0);
+          if (recordingTimerRef.current) {
+            clearInterval(recordingTimerRef.current);
+          }
+          setInput((prev) => prev.replace(/🎤.*$/, ''));
         }
-        setInput((prev) => prev.replace(/🎤.*$/, ''));
       };
 
       recognitionRef.current = recognition;
@@ -146,56 +157,47 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
         clearInterval(recordingTimerRef.current);
       }
     };
-  }, [SpeechRecognitionAPI]);
-
-  const startRecording = useCallback(async () => {
-    if (!SpeechRecognitionAPI) {
-      alert('您的浏览器不支持语音识别，请使用 Chrome、Edge 或 Safari 浏览器');
-      return;
-    }
-
-    // 防止重复启动
-    if (isRecording) {
-      return;
-    }
-
-    const recognition = recognitionRef.current;
-    if (!recognition) {
-      alert('语音识别未初始化，请刷新页面重试');
-      return;
-    }
-
-    try {
-      // 请求麦克风权限
-      await navigator.mediaDevices.getUserMedia({ audio: true });
-      
-      // 启动语音识别
-      recognition.start();
-      setIsRecording(true);
-      setRecordingTime(0);
-
-      // 计时器
-      recordingTimerRef.current = setInterval(() => {
-        setRecordingTime((prev) => prev + 1);
-      }, 1000);
-    } catch (error) {
-      console.error('Failed to start recording:', error);
-      alert('无法访问麦克风，请检查权限设置');
-    }
-  }, [isRecording, SpeechRecognitionAPI]);
-
-  const stopRecording = useCallback(() => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-      recognitionRef.current = null;
-    }
-    setIsRecording(false);
-    if (recordingTimerRef.current) {
-      clearInterval(recordingTimerRef.current);
-    }
-    // 清理临时显示的 🎤 标记
-    setInput((prev) => prev.replace(/🎤.*$/, ''));
   }, []);
+
+  const stopRecording = () => {
+    if (recognitionRef.current && isRecordingRef.current) {
+      isRecordingRef.current = false;
+      recognitionRef.current.stop();
+    }
+  };
+
+  const toggleRecording = async () => {
+    if (isRecordingRef.current) {
+      // 停止录音
+      stopRecording();
+    } else {
+      // 开始录音
+      if (!recognitionRef.current) {
+        alert('语音识别未初始化，请刷新页面重试');
+        return;
+      }
+
+      try {
+        // 请求麦克风权限
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+        
+        // 启动语音识别
+        isRecordingRef.current = true;
+        recognitionRef.current.start();
+        setIsRecording(true);
+        setRecordingTime(0);
+
+        // 计时器
+        recordingTimerRef.current = setInterval(() => {
+          setRecordingTime((prev) => prev + 1);
+        }, 1000);
+      } catch (error) {
+        console.error('Failed to start recording:', error);
+        isRecordingRef.current = false;
+        alert('无法访问麦克风，请检查权限设置');
+      }
+    }
+  }
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -462,10 +464,11 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
               className="flex-1 h-10 px-4 bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all duration-200 rounded-xl"
             />
             
+            
             {/* 语音输入按钮 */}
-            {SpeechRecognitionAPI ? (
+            {isSpeechSupported ? (
               <Button
-                onClick={isRecording ? stopRecording : startRecording}
+                onClick={toggleRecording}
                 disabled={isLoading}
                 className={`h-10 w-10 p-0 transition-all duration-200 rounded-xl ${
                   isRecording
@@ -494,7 +497,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
               <Send className="h-4 w-4" />
             </Button>
           </div>
-          {!SpeechRecognitionAPI && (
+          {!isSpeechSupported && (
             <p className="text-xs text-slate-400 mt-1.5 px-1">
               提示：推荐使用 Chrome、Edge 或 Safari 浏览器以获得语音输入体验
             </p>
