@@ -210,7 +210,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       {/* 消息区域 */}
       <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
         {/* 对话列表 */}
-        <div className="flex-1 overflow-y-auto px-4 pt-3 pb-0 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400">
+        <div className="flex-1 overflow-y-auto px-4 pt-3 pb-0 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400 min-h-0">
           <div className="space-y-2">
             {messages.map((message) => (
               <div
@@ -228,13 +228,13 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 
                 {/* 消息气泡 */}
                 <div
-                  className={`max-w-[75%] rounded-2xl px-4 py-2 shadow-sm ${
+                  className={`max-w-[80%] rounded-2xl px-5 py-4 shadow-sm ${
                     message.role === 'user'
                       ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-br-md'
                       : 'bg-white border border-slate-200 text-slate-800 rounded-bl-md'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap text-[13px] leading-relaxed">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed">
                     {message.content}
                   </p>
                   <p
@@ -273,7 +273,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
                   <Bot className="h-4 w-4 text-white" />
                 </div>
-                <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
+                <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-md px-5 py-4 shadow-sm">
                   <div className="flex items-center gap-2 text-slate-500">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <span className="text-sm">正在思考...</span>
