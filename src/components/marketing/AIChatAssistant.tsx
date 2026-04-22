@@ -195,7 +195,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
   };
 
   return (
-    <Card className="h-[500px] flex flex-col bg-gradient-to-b from-slate-50 to-white shadow-lg border-slate-200">
+    <Card className="h-[calc(100vh-180px)] flex flex-col bg-gradient-to-b from-slate-50 to-white shadow-lg border-slate-200">
       {/* 标题区域 */}
       <CardHeader className="pb-3 border-b bg-white rounded-t-lg">
         <CardTitle className="text-lg flex items-center gap-2">
