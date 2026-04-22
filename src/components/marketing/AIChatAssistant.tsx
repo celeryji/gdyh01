@@ -197,7 +197,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
         alert('无法访问麦克风，请检查权限设置');
       }
     }
-  }
+  };
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
