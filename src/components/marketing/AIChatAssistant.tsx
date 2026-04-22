@@ -36,8 +36,42 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       id: 'welcome',
       role: 'assistant',
       content: customerContext
-        ? `您好！我是您的AI经营副驾。\n\n基于客户 ${customerContext.customerName} 的信息，我可以帮您：\n\n• 分析客户资产配置\n• 推荐合适产品\n• 生成营销话术\n• 处理客户异议\n\n请问有什么可以帮您？`
-        : '您好！我是光大银行AI经营副驾。\n\n我可以帮助您：\n\n• 客户经营建议\n• 产品推荐\n• 话术生成\n• 营销策略指导\n\n请问有什么可以帮您？',
+        ? `您好！我是您的AI经营副驾 💼
+
+📋 基于客户「${customerContext.customerName}」的信息，我可以帮您：
+
+① 分析客户资产配置情况
+② 推荐适合的理财产品
+③ 生成专业营销话术
+④ 处理客户常见异议
+⑤ 制定客户跟进策略
+
+当前客户画像：
+• 风险偏好：${customerContext.riskLevel}
+• 总资产：${customerContext.totalAssets.toLocaleString()}元
+
+请问有什么可以帮您？`
+        : `您好！我是光大银行AI经营副驾 💼
+
+🛠️ 我可以帮助您：
+
+① 客户经营建议
+   - 分析客户资产配置
+   - 制定个性化跟进策略
+   
+② 产品推荐
+   - 根据客户需求推荐产品
+   - 生成产品对比说明
+   
+③ 话术生成
+   - 开场白、异议处理
+   - 促成话术、收口建议
+   
+④ 营销策略指导
+   - 精准触达时机建议
+   - 客户分层经营思路
+
+请告诉我您的需求，我来帮您！`,
       timestamp: new Date(),
     },
   ]);
