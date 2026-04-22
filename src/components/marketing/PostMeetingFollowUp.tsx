@@ -15,9 +15,24 @@ import {
   Send,
   Loader2,
   Calendar,
+  History,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Customer, RecommendationCase } from '@/types/marketing';
+
+interface MeetingNote {
+  id: number;
+  customer_id: string;
+  customer_name: string;
+  meeting_topic: string | null;
+  customer_concern: string | null;
+  current_progress: string | null;
+  summary_draft: string | null;
+  next_step: string | null;
+  created_at: string;
+}
 
 interface PostMeetingFollowUpProps {
   customer: Customer;
@@ -87,7 +102,31 @@ export function PostMeetingFollowUp({
   const [selectedProgress, setSelectedProgress] = useState<string>('');
   const [suggestedNextStep, setSuggestedNextStep] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [historyNotes, setHistoryNotes] = useState<MeetingNote[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const nextStepRef = useRef<HTMLDivElement>(null);
+
+  // 加载历史纪要
+  useEffect(() => {
+    loadHistoryNotes();
+  }, [customer.id]);
+
+  const loadHistoryNotes = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch(`/api/meeting-notes?customer_id=${customer.id}`);
+      const result = await res.json();
+      if (result.success) {
+        setHistoryNotes(result.data || []);
+      }
+    } catch (err) {
+      console.error('加载历史纪要失败:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const generateSummaryDraft = async () => {
     setIsGenerating(true);
@@ -146,13 +185,127 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
     }
   };
 
-  const handleConfirmAndSave = () => {
-    setIsSubmitted(true);
-    // 这里可以调用API保存纪要
+  const handleConfirmAndSave = async () => {
+    setIsSaving(true);
+    try {
+      const res = await fetch('/api/meeting-notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_id: customer.id,
+          customer_name: customer.name,
+          meeting_topic: recommendationCase?.reason || '产品咨询与资产配置建议',
+          customer_concern: selectedConcern,
+          current_progress: selectedProgress,
+          summary_draft: summaryDraft,
+          next_step: suggestedNextStep,
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        setIsSubmitted(true);
+        // 重新加载历史纪要
+        await loadHistoryNotes();
+      } else {
+        alert('保存失败: ' + (result.error || '未知错误'));
+      }
+    } catch (err) {
+      console.error('保存纪要失败:', err);
+      alert('保存失败，请重试');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   };
 
   return (
     <div className="space-y-4">
+      {/* 历史纪要 */}
+      {historyNotes.length > 0 && (
+        <Card>
+          <CardHeader className="pb-3">
+            <Button
+              variant="ghost"
+              className="w-full justify-between h-auto py-2 px-0 hover:bg-transparent"
+              onClick={() => setShowHistory(!showHistory)}
+            >
+              <CardTitle className="text-lg flex items-center gap-2">
+                <History className="h-5 w-5 text-slate-600" />
+                历史纪要 ({historyNotes.length}条)
+              </CardTitle>
+              {showHistory ? (
+                <ChevronUp className="h-5 w-5 text-slate-400" />
+              ) : (
+                <ChevronDown className="h-5 w-5 text-slate-400" />
+              )}
+            </Button>
+          </CardHeader>
+          {showHistory && (
+            <CardContent className="space-y-3">
+              {historyNotes.map((note) => (
+                <div
+                  key={note.id}
+                  className="p-3 bg-slate-50 rounded-lg border border-slate-200"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-slate-500">
+                      {formatDate(note.created_at)}
+                    </span>
+                    <div className="flex gap-1">
+                      {note.customer_concern && (
+                        <Badge variant="secondary" className="text-xs">
+                          {note.customer_concern}
+                        </Badge>
+                      )}
+                      {note.current_progress && (
+                        <Badge
+                          variant="outline"
+                          className={`text-xs ${
+                            note.current_progress === '积极'
+                              ? 'text-green-600 border-green-300'
+                              : note.current_progress === '犹豫'
+                              ? 'text-amber-600 border-amber-300'
+                              : 'text-slate-600'
+                          }`}
+                        >
+                          {note.current_progress}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  {note.next_step && (
+                    <p className="text-sm text-slate-700">
+                      <span className="font-medium">建议：</span>
+                      {note.next_step}
+                    </p>
+                  )}
+                  {note.summary_draft && (
+                    <details className="mt-2">
+                      <summary className="text-xs text-slate-500 cursor-pointer hover:text-slate-700">
+                        查看详情
+                      </summary>
+                      <pre className="mt-2 text-xs text-slate-600 whitespace-pre-wrap bg-white p-2 rounded border border-slate-100 max-h-48 overflow-y-auto">
+                        {note.summary_draft}
+                      </pre>
+                    </details>
+                  )}
+                </div>
+              ))}
+            </CardContent>
+          )}
+        </Card>
+      )}
+
       {/* 沟通纪要草稿 */}
       <Card>
         <CardHeader className="pb-3">
@@ -312,10 +465,20 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
 
             <Button
               onClick={handleConfirmAndSave}
+              disabled={isSaving}
               className="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800"
             >
-              <CheckCircle2 className="h-4 w-4 mr-2" />
-              确认并保存纪要
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  保存中...
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  确认并保存纪要
+                </>
+              )}
             </Button>
           </CardContent>
         </Card>
@@ -330,6 +493,19 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
             <p className="text-sm text-emerald-600 mt-1">
               系统将在合适的时机提醒您跟进
             </p>
+            <Button
+              variant="outline"
+              className="mt-4 border-emerald-300 text-emerald-700"
+              onClick={() => {
+                setIsSubmitted(false);
+                setSummaryDraft('');
+                setSelectedConcern('');
+                setSelectedProgress('');
+                setSuggestedNextStep('');
+              }}
+            >
+              继续添加新纪要
+            </Button>
           </CardContent>
         </Card>
       )}

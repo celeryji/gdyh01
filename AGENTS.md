@@ -113,6 +113,38 @@ LLM 对话接口，支持流式输出。
 }
 ```
 
+### POST /api/meeting-notes
+
+保存会议纪要。
+
+**请求体：**
+```json
+{
+  "customer_id": "C001",
+  "customer_name": "张伟",
+  "meeting_topic": "产品咨询",
+  "customer_concern": "收益",
+  "current_progress": "积极",
+  "summary_draft": "...",
+  "next_step": "三天后再联系"
+}
+```
+
+### GET /api/meeting-notes
+
+查询会议纪要。
+
+**请求参数：**
+- `customer_id`: 可选，按客户ID筛选
+
+**响应：**
+```json
+{
+  "success": true,
+  "data": [...]
+}
+```
+
 ## 开发命令
 
 - `pnpm dev` - 启动开发服务器
