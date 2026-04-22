@@ -82,3 +82,66 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export async function PUT(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    
+    if (!id) {
+      return NextResponse.json({ error: '缺少ID参数' }, { status: 400 });
+    }
+
+    const body = await request.json();
+    const { meeting_topic, summary_draft } = body;
+
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('meeting_notes')
+      .update({
+        meeting_topic,
+        summary_draft,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', parseInt(id))
+      .select()
+      .single();
+
+    if (error) {
+      console.error('更新会议纪要失败:', error);
+      return NextResponse.json({ error: `更新失败: ${error.message}` }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, data });
+  } catch (err) {
+    console.error('更新会议纪要异常:', err);
+    return NextResponse.json({ error: '服务器异常' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+    
+    if (!id) {
+      return NextResponse.json({ error: '缺少ID参数' }, { status: 400 });
+    }
+
+    const client = getSupabaseClient();
+    const { error } = await client
+      .from('meeting_notes')
+      .delete()
+      .eq('id', parseInt(id));
+
+    if (error) {
+      console.error('删除会议纪要失败:', error);
+      return NextResponse.json({ error: `删除失败: ${error.message}` }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    console.error('删除会议纪要异常:', err);
+    return NextResponse.json({ error: '服务器异常' }, { status: 500 });
+  }
+}

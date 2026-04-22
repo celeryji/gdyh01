@@ -105,6 +105,8 @@ export function PostMeetingFollowUp({
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [historyNotes, setHistoryNotes] = useState<MeetingNote[]>([]);
+  const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
+  const [editingDraft, setEditingDraft] = useState<string>('');
   const [showHistory, setShowHistory] = useState(false);
   const nextStepRef = useRef<HTMLDivElement>(null);
 
@@ -185,6 +187,51 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
     }
   };
 
+  const handleEditNote = (note: MeetingNote) => {
+    setEditingNoteId(note.id);
+    setEditingDraft(note.summary_draft || '');
+  };
+
+  const handleSaveEdit = async () => {
+    if (editingNoteId === null) return;
+    setIsSaving(true);
+    try {
+      const res = await fetch(`/api/meeting-notes?id=${editingNoteId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          meeting_topic: extractTopicFromDraft(editingDraft),
+          summary_draft: editingDraft,
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        setEditingNoteId(null);
+        setEditingDraft('');
+        await loadHistoryNotes();
+      }
+    } catch {
+      alert('修改失败');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDeleteNote = async (noteId: number) => {
+    if (!confirm('确定要删除这条纪要吗？')) return;
+    try {
+      const res = await fetch(`/api/meeting-notes?id=${noteId}`, {
+        method: 'DELETE',
+      });
+      const result = await res.json();
+      if (result.success) {
+        await loadHistoryNotes();
+      }
+    } catch {
+      alert('删除失败');
+    }
+  };
+
   const handleConfirmAndSave = async () => {
     setIsSaving(true);
     try {
@@ -217,9 +264,19 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
     }
   };
 
+  // 从纪要草稿中提取沟通主题
+  const extractTopicFromDraft = (draft: string): string => {
+    const match = draft.match(/▎本次沟通主题\n(.+)/);
+    if (match) {
+      const topic = match[1].trim();
+      return topic.startsWith('•') ? topic.substring(1).trim() : topic;
+    }
+    return recommendationCase?.reason || '产品咨询与资产配置建议';
+  };
+
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('zh-CN', {
+    return date.toLocaleString('zh-CN', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -266,27 +323,46 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                         {formatDate(note.created_at)}
                       </span>
                     </div>
-                    <div className="flex gap-1">
-                      {note.customer_concern && (
-                        <Badge variant="secondary" className="text-xs">
-                          {note.customer_concern}
-                        </Badge>
-                      )}
-                      {note.current_progress && (
-                        <Badge
-                          variant="outline"
-                          className={`text-xs ${
-                            note.current_progress === '积极'
-                              ? 'text-green-600 border-green-300'
-                              : note.current_progress === '犹豫'
-                              ? 'text-amber-600 border-amber-300'
-                              : 'text-slate-600'
-                          }`}
-                        >
-                          {note.current_progress}
-                        </Badge>
-                      )}
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEditNote(note)}
+                        className="h-7 px-2 text-xs text-slate-500 hover:text-blue-600"
+                      >
+                        <FileText className="h-3 w-3 mr-1" />
+                        编辑
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteNote(note.id)}
+                        className="h-7 px-2 text-xs text-slate-500 hover:text-red-600"
+                      >
+                        删除
+                      </Button>
                     </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {note.customer_concern && (
+                      <Badge variant="secondary" className="text-xs">
+                        {note.customer_concern}
+                      </Badge>
+                    )}
+                    {note.current_progress && (
+                      <Badge
+                        variant="outline"
+                        className={`text-xs ${
+                          note.current_progress === '积极'
+                            ? 'text-green-600 border-green-300'
+                            : note.current_progress === '犹豫'
+                            ? 'text-amber-600 border-amber-300'
+                            : 'text-slate-600'
+                        }`}
+                      >
+                        {note.current_progress}
+                      </Badge>
+                    )}
                   </div>
                   {note.next_step && (
                     <p className="text-sm text-slate-700">
@@ -294,7 +370,36 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                       {note.next_step}
                     </p>
                   )}
-                  {note.summary_draft && (
+                  {editingNoteId === note.id ? (
+                    <div className="mt-2 space-y-2">
+                      <Textarea
+                        value={editingDraft}
+                        onChange={(e) => setEditingDraft(e.target.value)}
+                        className="min-h-[120px] font-mono text-xs"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          onClick={handleSaveEdit}
+                          disabled={isSaving}
+                          className="h-7 text-xs bg-blue-600 hover:bg-blue-700"
+                        >
+                          保存
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingNoteId(null);
+                            setEditingDraft('');
+                          }}
+                          className="h-7 text-xs"
+                        >
+                          取消
+                        </Button>
+                      </div>
+                    </div>
+                  ) : note.summary_draft ? (
                     <details className="mt-2">
                       <summary className="text-xs text-slate-500 cursor-pointer hover:text-slate-700">
                         查看详情
@@ -303,7 +408,7 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                         {note.summary_draft}
                       </pre>
                     </details>
-                  )}
+                  ) : null}
                 </div>
               ))}
             </CardContent>
@@ -362,7 +467,7 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                         body: JSON.stringify({
                           customer_id: customer.id,
                           customer_name: customer.name,
-                          meeting_topic: recommendationCase?.reason || '产品咨询与资产配置建议',
+                          meeting_topic: extractTopicFromDraft(summaryDraft),
                           summary_draft: summaryDraft,
                         }),
                       });
