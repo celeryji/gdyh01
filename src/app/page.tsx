@@ -146,12 +146,8 @@ export default function MarketingAssistantPage() {
             </div>
             <div className="xl:col-span-1">
               <AIChatAssistant
-                customerContext={{
-                  customerId: selectedCustomer.id,
-                  customerName: selectedCustomer.name,
-                  riskLevel: selectedCustomer.riskLevel,
-                  totalAssets: selectedCustomer.totalAssets,
-                }}
+                customerId={selectedCustomer.id}
+                customerName={selectedCustomer.name}
               />
             </div>
           </div>
