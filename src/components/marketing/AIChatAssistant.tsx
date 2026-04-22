@@ -210,8 +210,8 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       {/* 消息区域 */}
       <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
         {/* 对话列表 */}
-        <div className="flex-1 overflow-y-auto px-4 py-3 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400">
-          <div className="space-y-3">
+        <div className="flex-1 overflow-y-auto px-4 pt-3 pb-0 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400">
+          <div className="space-y-2">
             {messages.map((message) => (
               <div
                 key={message.id}
