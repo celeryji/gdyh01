@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Send, Bot, User, Loader2, Sparkles, MessageCircle } from 'lucide-react';
+import { Send, Bot, User, Loader2, Sparkles, MessageCircle, Mic, MicOff, Volume2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 interface Message {
   id: string;
@@ -64,14 +65,126 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [mountedTime, setMountedTime] = useState<Date | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // 检查浏览器是否支持语音识别
+  const SpeechRecognitionAPI = typeof window !== 'undefined' 
+    ? (window.SpeechRecognition || window.webkitSpeechRecognition) 
+    : null;
 
   useEffect(() => {
     setIsClient(true);
     setMountedTime(new Date());
     scrollToBottom();
+
+    // 初始化语音识别
+    if (SpeechRecognitionAPI) {
+      const recognition = new SpeechRecognitionAPI();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'zh-CN';
+
+      recognition.onresult = (event: SpeechRecognitionEvent) => {
+        let finalTranscript = '';
+        let interimTranscript = '';
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+
+        if (finalTranscript) {
+          setInput((prev) => prev + finalTranscript);
+        } else if (interimTranscript) {
+          // 实时显示识别中内容
+          setInput((prev) => {
+            const baseText = prev.replace(/🎤.*$/, '').trim();
+            return baseText ? `${baseText} 🎤${interimTranscript}` : `🎤${interimTranscript}`;
+          });
+        }
+      };
+
+      recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+        console.error('Speech recognition error:', event.error);
+        stopRecording();
+        if (event.error !== 'no-speech') {
+          alert('语音识别出错，请重试');
+        }
+      };
+
+      recognition.onend = () => {
+        // 录音结束时清理
+        setIsRecording(false);
+        setRecordingTime(0);
+        if (recordingTimerRef.current) {
+          clearInterval(recordingTimerRef.current);
+        }
+        // 清理临时显示的 🎤 标记
+        setInput((prev) => prev.replace(/🎤.*$/, ''));
+      };
+
+      recognitionRef.current = recognition;
+    }
+
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+      }
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+      }
+    };
   }, []);
+
+  const startRecording = useCallback(async () => {
+    if (!SpeechRecognitionAPI) {
+      alert('您的浏览器不支持语音识别，请使用 Chrome、Edge 或 Safari 浏览器');
+      return;
+    }
+
+    try {
+      // 请求麦克风权限
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+      
+      // 开始语音识别
+      recognitionRef.current?.start();
+      setIsRecording(true);
+      setRecordingTime(0);
+
+      // 计时器
+      recordingTimerRef.current = setInterval(() => {
+        setRecordingTime((prev) => prev + 1);
+      }, 1000);
+    } catch (error) {
+      console.error('Failed to start recording:', error);
+      alert('无法访问麦克风，请检查权限设置');
+    }
+  }, []);
+
+  const stopRecording = useCallback(() => {
+    recognitionRef.current?.stop();
+    setIsRecording(false);
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+    }
+    // 清理临时显示的 🎤 标记
+    setInput((prev) => prev.replace(/🎤.*$/, ''));
+  }, []);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -308,24 +421,67 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 
         {/* 输入区域 */}
         <div className="px-4 py-3 bg-white border-t border-slate-200 rounded-b-lg flex-shrink-0">
+          {isRecording && (
+            <div className="flex items-center gap-3 mb-2 px-3 py-2 bg-red-50 rounded-lg border border-red-200 animate-pulse">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                <span className="text-sm text-red-600 font-medium">录音中</span>
+              </div>
+              <span className="text-sm text-red-500 font-mono">{formatTime(recordingTime)}</span>
+              <div className="flex items-center gap-1 ml-auto">
+                <Mic className="h-4 w-4 text-red-500" />
+                <Volume2 className="h-4 w-4 text-red-400" />
+              </div>
+            </div>
+          )}
           <div className="flex gap-2">
             <Input
               ref={inputRef}
-              placeholder="输入您的问题..."
-              value={input}
+              placeholder={isRecording ? "正在识别语音..." : "输入您的问题，或点击麦克风语音输入..."}
+              value={input.replace(/🎤.*$/, '')}
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
-              disabled={isLoading}
+              disabled={isLoading || isRecording}
               className="flex-1 h-10 px-4 bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all duration-200 rounded-xl"
             />
+            
+            {/* 语音输入按钮 */}
+            {SpeechRecognitionAPI ? (
+              <Button
+                onClick={isRecording ? stopRecording : startRecording}
+                disabled={isLoading}
+                className={`h-10 w-10 p-0 transition-all duration-200 rounded-xl ${
+                  isRecording
+                    ? 'bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-md animate-pulse'
+                    : 'bg-gradient-to-br from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 shadow-md'
+                }`}
+                title={isRecording ? "停止录音" : "语音输入"}
+              >
+                {isRecording ? (
+                  <MicOff className="h-4 w-4" />
+                ) : (
+                  <Mic className="h-4 w-4" />
+                )}
+              </Button>
+            ) : (
+              <Badge variant="outline" className="h-10 px-3 text-xs text-slate-500">
+                不支持语音
+              </Badge>
+            )}
+            
             <Button
               onClick={handleSend}
-              disabled={isLoading || !input.trim()}
+              disabled={isLoading || !input.trim() || isRecording}
               className="h-10 w-10 p-0 bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-md transition-all duration-200 rounded-xl"
             >
               <Send className="h-4 w-4" />
             </Button>
           </div>
+          {!SpeechRecognitionAPI && (
+            <p className="text-xs text-slate-400 mt-1.5 px-1">
+              提示：推荐使用 Chrome、Edge 或 Safari 浏览器以获得语音输入体验
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>
