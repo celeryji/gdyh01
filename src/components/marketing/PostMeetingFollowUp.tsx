@@ -363,7 +363,8 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                       });
                       const result = await res.json();
                       if (result.success) {
-                        alert('纪要已保存');
+                        alert('纪要已保存到历史记录');
+                        setSummaryDraft(''); // 清空草稿，回到初始状态
                         await loadHistoryNotes();
                       }
                     } catch {
@@ -375,10 +376,10 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                   disabled={isSaving}
                 >
                   <FileText className="h-4 w-4 mr-2" />
-                  保存纪要
+                  保存并继续添加
                 </Button>
                 <p className="text-xs text-gray-500 self-center">
-                  填写下方反馈可获取个性化建议
+                  保存后可继续添加新纪要
                 </p>
               </div>
             </div>
