@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Bot, User, Loader2, Sparkles } from 'lucide-react';
+import { Send, Bot, User, Loader2, Sparkles, MessageCircle } from 'lucide-react';
 
 interface Message {
   id: string;
@@ -24,10 +24,10 @@ interface AIChatAssistantProps {
 }
 
 const QUICK_QUESTIONS = [
-  '帮我分析这个客户的资产配置',
-  '生成一段开场话术',
-  '有什么产品推荐？',
-  '如何处理客户异议？',
+  '分析客户资产配置',
+  '生成开场话术',
+  '推荐适合产品',
+  '处理客户异议',
 ];
 
 export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
@@ -36,8 +36,8 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       id: 'welcome',
       role: 'assistant',
       content: customerContext
-        ? `您好！我是您的AI经营副驾。根据当前客户${customerContext.customerName}的信息，我可以帮您：\n\n• 分析客户资产配置\n• 推荐合适的产品\n• 生成营销话术\n• 处理客户异议\n\n请问有什么可以帮您？`
-        : '您好！我是光大银行AI经营副驾。我可以帮助您：\n\n• 客户经营建议\n• 产品推荐\n• 话术生成\n• 营销策略指导\n\n请问有什么可以帮您？',
+        ? `您好！我是您的AI经营副驾。\n\n基于客户 ${customerContext.customerName} 的信息，我可以帮您：\n\n• 分析客户资产配置\n• 推荐合适产品\n• 生成营销话术\n• 处理客户异议\n\n请问有什么可以帮您？`
+        : '您好！我是光大银行AI经营副驾。\n\n我可以帮助您：\n\n• 客户经营建议\n• 产品推荐\n• 话术生成\n• 营销策略指导\n\n请问有什么可以帮您？',
       timestamp: new Date(),
     },
   ]);
@@ -69,7 +69,6 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
     setIsLoading(true);
 
     try {
-      // 构建上下文消息
       const contextMessages = messages
         .filter((m) => m.role === 'user' || m.role === 'assistant')
         .map((m) => ({
@@ -82,7 +81,6 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
         content: input.trim(),
       });
 
-      // 添加客户上下文
       if (customerContext) {
         contextMessages.push({
           role: 'user',
@@ -102,7 +100,6 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
         throw new Error('Failed to fetch');
       }
 
-      // 处理流式响应
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
 
@@ -165,48 +162,59 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
   };
 
   return (
-    <Card className="h-[500px] flex flex-col">
-      <CardHeader className="pb-3 border-b">
+    <Card className="h-[500px] flex flex-col bg-gradient-to-b from-slate-50 to-white shadow-lg border-slate-200">
+      {/* 标题区域 */}
+      <CardHeader className="pb-3 border-b bg-white rounded-t-lg">
         <CardTitle className="text-lg flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-amber-500" />
-          AI 经营副驾
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm">
+            <Sparkles className="h-4 w-4 text-white" />
+          </div>
+          <span className="bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+            AI 经营副驾
+          </span>
           {customerContext && (
-            <span className="text-sm font-normal text-gray-500">
-              - {customerContext.customerName}
+            <span className="text-sm font-normal text-slate-500 ml-2">
+              | {customerContext.customerName}
             </span>
           )}
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="flex-1 flex flex-col p-0">
-        {/* 消息列表 */}
-        <ScrollArea className="flex-1 p-4">
+      {/* 消息区域 */}
+      <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
+        {/* 对话列表 */}
+        <ScrollArea className="flex-1 px-4 py-4">
           <div className="space-y-4">
             {messages.map((message) => (
               <div
                 key={message.id}
                 className={`flex gap-3 ${
                   message.role === 'user' ? 'justify-end' : 'justify-start'
-                }`}
+                } animate-in fade-in slide-in-from-bottom-2 duration-300`}
               >
+                {/* AI 头像 */}
                 {message.role === 'assistant' && (
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center flex-shrink-0 shadow-md">
                     <Bot className="h-4 w-4 text-white" />
                   </div>
                 )}
+
+                {/* 消息气泡 */}
                 <div
-                  className={`max-w-[80%] rounded-lg p-3 ${
+                  className={`max-w-[75%] rounded-2xl px-4 py-3 shadow-sm ${
                     message.role === 'user'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-800'
+                      ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-br-md'
+                      : 'bg-white border border-slate-200 text-slate-800 rounded-bl-md'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed">
+                  <p className="whitespace-pre-wrap text-[14px] leading-relaxed leading-7">
                     {message.content}
                   </p>
                   <p
-                    className={`text-xs mt-1 ${
-                      message.role === 'user' ? 'text-blue-100' : 'text-gray-400'
+                    className={`text-[11px] mt-2 ${
+                      message.role === 'user'
+                        ? 'text-blue-100'
+                        : 'text-slate-400'
                     }`}
                   >
                     {message.timestamp.toLocaleTimeString('zh-CN', {
@@ -215,20 +223,24 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
                     })}
                   </p>
                 </div>
+
+                {/* 用户头像 */}
                 {message.role === 'user' && (
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center flex-shrink-0 shadow-md">
                     <User className="h-4 w-4 text-white" />
                   </div>
                 )}
               </div>
             ))}
+
+            {/* 加载中 */}
             {isLoading && (
-              <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
+              <div className="flex gap-3 animate-in fade-in duration-200">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md">
                   <Bot className="h-4 w-4 text-white" />
                 </div>
-                <div className="bg-gray-100 rounded-lg p-3">
-                  <div className="flex items-center gap-2 text-gray-500">
+                <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
+                  <div className="flex items-center gap-2 text-slate-500">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <span className="text-sm">正在思考...</span>
                   </div>
@@ -241,28 +253,29 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 
         {/* 快捷问题 */}
         {messages.length === 1 && (
-          <div className="px-4 py-3 bg-gray-50 -mx-4">
-            <div className="px-4">
-              <p className="text-xs text-gray-500 mb-2">快捷问题：</p>
-              <div className="grid grid-cols-2 gap-2">
-                {QUICK_QUESTIONS.map((question) => (
-                  <Button
-                    key={question}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleQuickQuestion(question)}
-                    className="text-xs h-8 justify-start text-left truncate bg-white border-gray-300"
-                  >
-                    <span className="truncate">{question}</span>
-                  </Button>
-                ))}
-              </div>
+          <div className="px-4 py-3 bg-slate-100 border-t border-slate-200">
+            <div className="flex items-center gap-2 mb-3">
+              <MessageCircle className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-xs font-medium text-slate-600">快捷问题</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {QUICK_QUESTIONS.map((question) => (
+                <Button
+                  key={question}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleQuickQuestion(question)}
+                  className="text-xs h-9 justify-start text-left truncate bg-white hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all duration-200 shadow-sm"
+                >
+                  <span className="truncate">{question}</span>
+                </Button>
+              ))}
             </div>
           </div>
         )}
 
-        {/* 输入框 */}
-        <div className="p-4 border-t">
+        {/* 输入区域 */}
+        <div className="p-4 bg-white border-t border-slate-200 rounded-b-lg">
           <div className="flex gap-2">
             <Input
               ref={inputRef}
@@ -271,9 +284,13 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
               disabled={isLoading}
-              className="flex-1"
+              className="flex-1 h-10 px-4 bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all duration-200 rounded-xl"
             />
-            <Button onClick={handleSend} disabled={isLoading || !input.trim()}>
+            <Button
+              onClick={handleSend}
+              disabled={isLoading || !input.trim()}
+              className="h-10 w-10 p-0 bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-md transition-all duration-200 rounded-xl"
+            >
               <Send className="h-4 w-4" />
             </Button>
           </div>
