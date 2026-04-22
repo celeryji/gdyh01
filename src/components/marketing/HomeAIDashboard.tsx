@@ -180,12 +180,12 @@ export function HomeAIDashboard({
             今日可发物料
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <CardContent className="pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {dailyMaterials.map((material) => (
               <div
                 key={material.id}
-                className="p-4 bg-white rounded-lg border border-gray-200"
+                className="p-3 bg-white rounded-lg border border-gray-200"
               >
                 <div className="flex items-center justify-between mb-2">
                   <Badge variant="outline" className="text-xs">
