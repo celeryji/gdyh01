@@ -137,7 +137,7 @@ export function PostMeetingFollowUp({
     const draft = `【沟通纪要草稿】
 
 客户：${customer.name}
-沟通时间：${new Date().toLocaleDateString('zh-CN')}
+沟通时间：${new Date().toLocaleString('zh-CN')}
 客户经理：李经理
 
 ▎本次沟通主题
@@ -258,9 +258,14 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                   className="p-3 bg-slate-50 rounded-lg border border-slate-200"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs text-slate-500">
-                      {formatDate(note.created_at)}
-                    </span>
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium text-slate-800">
+                        {note.meeting_topic || '产品咨询'}
+                      </span>
+                      <span className="text-xs text-slate-400">
+                        {formatDate(note.created_at)}
+                      </span>
+                    </div>
                     <div className="flex gap-1">
                       {note.customer_concern && (
                         <Badge variant="secondary" className="text-xs">
