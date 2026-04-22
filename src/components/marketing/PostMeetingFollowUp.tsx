@@ -317,7 +317,9 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex flex-col">
                       <span className="text-sm font-medium text-slate-800">
-                        {note.meeting_topic || '产品咨询'}
+                        {note.customer_concern || note.current_progress
+                          ? '会后轻反馈'
+                          : note.meeting_topic || '产品咨询'}
                       </span>
                       <span className="text-xs text-slate-400">
                         {formatDate(note.created_at)}
