@@ -228,7 +228,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 
                 {/* 消息气泡 */}
                 <div
-                  className={`max-w-[80%] rounded-2xl px-5 py-4 shadow-sm ${
+                  className={`max-w-[85%] rounded-2xl px-5 py-4 shadow-sm ${
                     message.role === 'user'
                       ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-br-md'
                       : 'bg-white border border-slate-200 text-slate-800 rounded-bl-md'
