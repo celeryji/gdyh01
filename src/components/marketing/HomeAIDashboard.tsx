@@ -185,7 +185,7 @@ export function HomeAIDashboard({
             {dailyMaterials.map((material) => (
               <div
                 key={material.id}
-                className="p-4 bg-white rounded-lg border border-gray-200 hover:border-green-300 transition-all duration-200 group relative"
+                className="p-4 bg-white rounded-lg border border-gray-200"
               >
                 <div className="flex items-center justify-between mb-2">
                   <Badge variant="outline" className="text-xs">
@@ -201,17 +201,9 @@ export function HomeAIDashboard({
                     复制
                   </Button>
                 </div>
-                {/* 内容区域 - 固定高度，悬停时展开 */}
-                <div className="relative">
-                  <p 
-                    className="text-sm text-gray-700 whitespace-pre-wrap line-clamp-5 max-h-32 overflow-hidden group-hover:max-h-none group-hover:line-clamp-none transition-all duration-300 cursor-default"
-                    title={material.content}
-                  >
-                    {material.content}
-                  </p>
-                  {/* 渐变遮罩 - 悬停时隐藏 */}
-                  <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white to-transparent group-hover:hidden pointer-events-none" />
-                </div>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap max-h-32 overflow-y-auto">
+                  {material.content}
+                </p>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {material.tags.map((tag) => (
                     <span
