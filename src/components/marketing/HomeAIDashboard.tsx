@@ -201,7 +201,7 @@ export function HomeAIDashboard({
                     复制
                   </Button>
                 </div>
-                <p className="text-sm text-gray-700 whitespace-pre-wrap max-h-32 overflow-y-auto">
+                <p className="text-sm text-gray-700 whitespace-pre-wrap max-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-transparent hover:scrollbar-thumb-slate-300 scrollbar-track-transparent transition-colors">
                   {material.content}
                 </p>
                 <div className="flex flex-wrap gap-1 mt-2">
