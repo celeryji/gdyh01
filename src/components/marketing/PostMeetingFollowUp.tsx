@@ -241,7 +241,7 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
         body: JSON.stringify({
           customer_id: customer.id,
           customer_name: customer.name,
-          meeting_topic: recommendationCase?.reason || '产品咨询与资产配置建议',
+          meeting_topic: '会后轻反馈',
           customer_concern: selectedConcern,
           current_progress: selectedProgress,
           summary_draft: summaryDraft,
@@ -250,7 +250,12 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
       });
       const result = await res.json();
       if (result.success) {
-        setIsSubmitted(true);
+        alert('纪要已保存到历史记录');
+        // 回到初始状态
+        setSummaryDraft('');
+        setSelectedConcern('');
+        setSelectedProgress('');
+        setSuggestedNextStep('');
         // 重新加载历史纪要
         await loadHistoryNotes();
       } else {
