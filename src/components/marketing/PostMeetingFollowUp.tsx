@@ -16,7 +16,7 @@ import {
   Loader2,
   Calendar,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Customer, RecommendationCase } from '@/types/marketing';
 
 interface PostMeetingFollowUpProps {
@@ -87,6 +87,7 @@ export function PostMeetingFollowUp({
   const [selectedProgress, setSelectedProgress] = useState<string>('');
   const [suggestedNextStep, setSuggestedNextStep] = useState<string>('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const nextStepRef = useRef<HTMLDivElement>(null);
 
   const generateSummaryDraft = async () => {
     setIsGenerating(true);
@@ -124,18 +125,24 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
 
   const handleSubmit = () => {
     if (selectedConcern && selectedProgress) {
+      let step = '';
       // 根据选择智能推荐下一步
       if (selectedProgress === '积极') {
-        setSuggestedNextStep('三天后再联系 - 趁热打铁，保持沟通');
+        step = '三天后再联系 - 趁热打铁，保持沟通';
       } else if (selectedProgress === '犹豫') {
-        setSuggestedNextStep('先发材料 - 缓解顾虑后再跟进');
+        step = '先发材料 - 缓解顾虑后再跟进';
       } else if (selectedProgress === '约下次') {
-        setSuggestedNextStep('确认时间 - 等待下次面谈');
+        step = '确认时间 - 等待下次面谈';
       } else if (selectedProgress === '暂不考虑') {
-        setSuggestedNextStep('观察状态 - 暂不主动联系');
+        step = '观察状态 - 暂不主动联系';
       } else if (selectedProgress === '已成交') {
-        setSuggestedNextStep('恭喜成交 - 进入客户维护阶段');
+        step = '恭喜成交 - 进入客户维护阶段';
       }
+      setSuggestedNextStep(step);
+      // 延迟滚动，等状态更新后执行
+      setTimeout(() => {
+        nextStepRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
     }
   };
 
@@ -265,7 +272,7 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
 
       {/* 下一步建议 */}
       {suggestedNextStep && !isSubmitted && (
-        <Card className="border-l-4 border-l-green-500">
+        <Card ref={nextStepRef} className="border-l-4 border-l-green-500">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
               <Lightbulb className="h-5 w-5 text-amber-500" />
