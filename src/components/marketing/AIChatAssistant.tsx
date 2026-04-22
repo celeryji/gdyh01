@@ -82,7 +82,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
     setMountedTime(new Date());
     scrollToBottom();
 
-    // 初始化语音识别
+    // 初始化语音识别（只初始化一次）
     if (SpeechRecognitionAPI) {
       const recognition = new SpeechRecognitionAPI();
       recognition.continuous = true;
@@ -105,7 +105,6 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
         if (finalTranscript) {
           setInput((prev) => prev + finalTranscript);
         } else if (interimTranscript) {
-          // 实时显示识别中内容
           setInput((prev) => {
             const baseText = prev.replace(/🎤.*$/, '').trim();
             return baseText ? `${baseText} 🎤${interimTranscript}` : `🎤${interimTranscript}`;
@@ -115,20 +114,23 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 
       recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
         console.error('Speech recognition error:', event.error);
-        stopRecording();
+        setIsRecording(false);
+        setRecordingTime(0);
+        if (recordingTimerRef.current) {
+          clearInterval(recordingTimerRef.current);
+        }
+        setInput((prev) => prev.replace(/🎤.*$/, ''));
         if (event.error !== 'no-speech') {
           alert('语音识别出错，请重试');
         }
       };
 
       recognition.onend = () => {
-        // 录音结束时清理
         setIsRecording(false);
         setRecordingTime(0);
         if (recordingTimerRef.current) {
           clearInterval(recordingTimerRef.current);
         }
-        // 清理临时显示的 🎤 标记
         setInput((prev) => prev.replace(/🎤.*$/, ''));
       };
 
@@ -138,12 +140,13 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
     return () => {
       if (recognitionRef.current) {
         recognitionRef.current.abort();
+        recognitionRef.current = null;
       }
       if (recordingTimerRef.current) {
         clearInterval(recordingTimerRef.current);
       }
     };
-  }, []);
+  }, [SpeechRecognitionAPI]);
 
   const startRecording = useCallback(async () => {
     if (!SpeechRecognitionAPI) {
@@ -151,12 +154,23 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       return;
     }
 
+    // 防止重复启动
+    if (isRecording) {
+      return;
+    }
+
+    const recognition = recognitionRef.current;
+    if (!recognition) {
+      alert('语音识别未初始化，请刷新页面重试');
+      return;
+    }
+
     try {
       // 请求麦克风权限
       await navigator.mediaDevices.getUserMedia({ audio: true });
       
-      // 开始语音识别
-      recognitionRef.current?.start();
+      // 启动语音识别
+      recognition.start();
       setIsRecording(true);
       setRecordingTime(0);
 
@@ -168,10 +182,13 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       console.error('Failed to start recording:', error);
       alert('无法访问麦克风，请检查权限设置');
     }
-  }, []);
+  }, [isRecording, SpeechRecognitionAPI]);
 
   const stopRecording = useCallback(() => {
-    recognitionRef.current?.stop();
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+    }
     setIsRecording(false);
     if (recordingTimerRef.current) {
       clearInterval(recordingTimerRef.current);
