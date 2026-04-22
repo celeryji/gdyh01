@@ -18,10 +18,8 @@ import {
   History,
   ChevronDown,
   ChevronUp,
-  Mic,
-  MicOff,
 } from 'lucide-react';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Customer, RecommendationCase } from '@/types/marketing';
 
 interface MeetingNote {
@@ -36,66 +34,24 @@ interface MeetingNote {
   created_at: string;
 }
 
-// Web Speech API 类型声明
-interface SpeechRecognitionEvent extends Event {
-  results: SpeechRecognitionResultList;
-  resultIndex: number;
-}
-
-interface SpeechRecognitionResultList {
-  length: number;
-  item(index: number): SpeechRecognitionResult;
-  [index: number]: SpeechRecognitionResult;
-}
-
-interface SpeechRecognitionResult {
-  length: number;
-  item(index: number): SpeechRecognitionAlternative;
-  [index: number]: SpeechRecognitionAlternative;
-  isFinal: boolean;
-}
-
-interface SpeechRecognitionAlternative {
-  transcript: string;
-  confidence: number;
-}
-
-interface SpeechRecognitionErrorEvent extends Event {
-  error: string;
-  message: string;
-}
-
-declare class SpeechRecognition {
-  continuous: boolean;
-  interimResults: boolean;
-  lang: string;
-  onstart: (() => void) | null;
-  onresult: ((event: SpeechRecognitionEvent) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
-  onend: (() => void) | null;
-  start(): void;
-  stop(): void;
-  abort(): void;
-}
-
 interface PostMeetingFollowUpProps {
   customer: Customer;
   recommendationCase: RecommendationCase | null;
 }
 
 const CUSTOMER_CONCERNS = [
-  { value: '收益', label: '收益', icon: '💰', keywords: ['收益', '赚钱', '利息', '回报', '挣'] },
-  { value: '风险', label: '风险', icon: '⚠️', keywords: ['风险', '安全', '亏损', '保本', '亏'] },
-  { value: '流动性', label: '流动性', icon: '💧', keywords: ['流动', '随时', '变现', '取钱', '急用'] },
-  { value: '暂无兴趣', label: '暂无兴趣', icon: '❌', keywords: ['没兴趣', '不需要', '不要', '拒绝', '算了'] },
+  { value: '收益', label: '收益', icon: '💰' },
+  { value: '风险', label: '风险', icon: '⚠️' },
+  { value: '流动性', label: '流动性', icon: '💧' },
+  { value: '暂无兴趣', label: '暂无兴趣', icon: '❌' },
 ];
 
 const PROGRESS_OPTIONS = [
-  { value: '积极', label: '积极', color: 'text-green-600', keywords: ['积极', '好的', '可以', '行', '考虑', '想买'] },
-  { value: '犹豫', label: '犹豫', color: 'text-amber-600', keywords: ['犹豫', '想想', '看看', '回去想想', '商量'] },
-  { value: '暂不考虑', label: '暂不考虑', color: 'text-gray-600', keywords: ['不考虑', '不要', '没需求', '不需要'] },
-  { value: '约下次', label: '约下次', color: 'text-blue-600', keywords: ['约下次', '下次', '改天', '再说', '回头'] },
-  { value: '已成交', label: '已成交', color: 'text-emerald-600', keywords: ['成交', '买了', '签了', '办好了', '成了'] },
+  { value: '积极', label: '积极', color: 'text-green-600' },
+  { value: '犹豫', label: '犹豫', color: 'text-amber-600' },
+  { value: '暂不考虑', label: '暂不考虑', color: 'text-gray-600' },
+  { value: '约下次', label: '约下次', color: 'text-blue-600' },
+  { value: '已成交', label: '已成交', color: 'text-emerald-600' },
 ];
 
 const NEXT_STEP_SUGGESTIONS = [
@@ -136,19 +92,6 @@ const NEXT_STEP_SUGGESTIONS = [
   },
 ];
 
-// 关键词匹配函数
-const matchByKeywords = (text: string, options: { value: string; keywords: string[] }[]): string | null => {
-  const lowerText = text.toLowerCase();
-  for (const option of options) {
-    for (const keyword of option.keywords) {
-      if (lowerText.includes(keyword.toLowerCase())) {
-        return option.value;
-      }
-    }
-  }
-  return null;
-};
-
 export function PostMeetingFollowUp({
   customer,
   recommendationCase,
@@ -161,36 +104,12 @@ export function PostMeetingFollowUp({
   const [isLoading, setIsLoading] = useState(false);
   const [historyNotes, setHistoryNotes] = useState<MeetingNote[]>([]);
   const [showHistory, setShowHistory] = useState(false);
-
-  // 语音输入状态
-  const [isListening, setIsListening] = useState(false);
-  const [listeningFor, setListeningFor] = useState<'concern' | 'progress' | null>(null);
-  const [transcript, setTranscript] = useState('');
-  const [isSpeechSupported, setIsSpeechSupported] = useState(false);
-
   const draftRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
-
-  // 检查浏览器是否支持语音识别
-  useEffect(() => {
-    const SR = (window as { SpeechRecognition?: typeof SpeechRecognition; webkitSpeechRecognition?: typeof SpeechRecognition }).SpeechRecognition 
-      || (window as { webkitSpeechRecognition?: typeof SpeechRecognition }).webkitSpeechRecognition;
-    setIsSpeechSupported(!!SR);
-  }, []);
 
   // 加载历史纪要
   useEffect(() => {
     loadHistoryNotes();
   }, [customer.id]);
-
-  // 清理语音识别
-  useEffect(() => {
-    return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.abort();
-      }
-    };
-  }, []);
 
   const loadHistoryNotes = async () => {
     setIsLoading(true);
@@ -205,89 +124,6 @@ export function PostMeetingFollowUp({
     } finally {
       setIsLoading(false);
     }
-  };
-
-  // 处理语音识别结果
-  const handleTranscriptResult = useCallback((event: SpeechRecognitionEvent) => {
-    let finalTranscript = '';
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const transcript = event.results[i][0].transcript;
-      if (event.results[i].isFinal) {
-        finalTranscript += transcript;
-      }
-    }
-    if (finalTranscript) {
-      setTranscript(finalTranscript);
-
-      // 根据当前监听的内容自动匹配选项
-      if (listeningFor === 'concern') {
-        const matched = matchByKeywords(finalTranscript, CUSTOMER_CONCERNS);
-        if (matched) {
-          setSelectedConcern(matched);
-        }
-      } else if (listeningFor === 'progress') {
-        const matched = matchByKeywords(finalTranscript, PROGRESS_OPTIONS);
-        if (matched) {
-          setSelectedProgress(matched);
-        }
-      }
-    }
-  }, [listeningFor]);
-
-  // 开始语音输入
-  const startListening = (target: 'concern' | 'progress') => {
-    const win = window as { SpeechRecognition?: typeof SpeechRecognition; webkitSpeechRecognition?: typeof SpeechRecognition };
-    const SR = win.SpeechRecognition || win.webkitSpeechRecognition;
-    if (!SR) {
-      alert('您的浏览器不支持语音识别功能');
-      return;
-    }
-
-    // 如果已经在录音，先停止
-    if (recognitionRef.current) {
-      recognitionRef.current.abort();
-    }
-
-    const recognition = new SR();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = 'zh-CN';
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      setListeningFor(target);
-      setTranscript('');
-    };
-
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
-      handleTranscriptResult(event);
-    };
-
-    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      console.error('语音识别错误:', event.error);
-      setIsListening(false);
-      setListeningFor(null);
-      if (event.error !== 'aborted') {
-        alert('语音识别出错，请重试');
-      }
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-      setListeningFor(null);
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-  };
-
-  // 停止语音输入
-  const stopListening = () => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-    }
-    setIsListening(false);
-    setListeningFor(null);
   };
 
   // 自动生成纪要草稿
@@ -351,6 +187,7 @@ ${recommendationCase?.recommendedProducts.map((p) => `• ${p.name}`).join('\n')
 
   // 保存纪要
   const handleSave = async () => {
+    const isSaving = true; // 用于UI反馈
     try {
       const res = await fetch('/api/meeting-notes', {
         method: 'POST',
@@ -382,14 +219,40 @@ ${recommendationCase?.recommendedProducts.map((p) => `• ${p.name}`).join('\n')
 
   // 修改纪要
   const handleEditNote = (note: MeetingNote) => {
+    // 加载到编辑区域
     setSelectedConcern(note.customer_concern || '');
     setSelectedProgress(note.current_progress || '');
     setSuggestedNextStep(note.next_step || '');
     setSummaryDraft(note.summary_draft || '');
     setShowHistory(false);
+    // 滚动到编辑区域
     setTimeout(() => {
       document.getElementById('followup-editor')?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
+  };
+
+  const handleSaveEdit = async (noteId: number, newDraft: string) => {
+    try {
+      const res = await fetch(`/api/meeting-notes?id=${noteId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          meeting_topic: suggestedNextStep.split(' - ')[0] || '会后反馈',
+          summary_draft: newDraft,
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        alert('修改成功');
+        setSummaryDraft('');
+        setSelectedConcern('');
+        setSelectedProgress('');
+        setSuggestedNextStep('');
+        await loadHistoryNotes();
+      }
+    } catch {
+      alert('修改失败');
+    }
   };
 
   const handleDeleteNote = async (noteId: number) => {
@@ -525,42 +388,9 @@ ${recommendationCase?.recommendedProducts.map((p) => `• ${p.name}`).join('\n')
         <CardContent className="space-y-4">
           {/* 问题1：客户主要关注 */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <Label className="text-sm font-medium">
-                客户主要关注什么？
-              </Label>
-              {isSpeechSupported && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => isListening ? stopListening() : startListening('concern')}
-                  className={`h-8 px-2 ${isListening && listeningFor === 'concern' ? 'bg-red-100 text-red-600 hover:bg-red-200' : 'text-slate-500'}`}
-                >
-                  {isListening && listeningFor === 'concern' ? (
-                    <>
-                      <MicOff className="h-4 w-4 mr-1" />
-                      停止
-                    </>
-                  ) : (
-                    <>
-                      <Mic className="h-4 w-4 mr-1" />
-                      语音
-                    </>
-                  )}
-                </Button>
-              )}
-            </div>
-            {isListening && listeningFor === 'concern' && (
-              <div className="mb-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
-                <p className="text-xs text-blue-600 flex items-center gap-1">
-                  <Mic className="h-3 w-3 animate-pulse" />
-                  正在聆听...
-                </p>
-                {transcript && (
-                  <p className="text-xs text-blue-500 mt-1">识别到：{transcript}</p>
-                )}
-              </div>
-            )}
+            <Label className="text-sm font-medium mb-2 block">
+              客户主要关注什么？
+            </Label>
             <RadioGroup
               value={selectedConcern}
               onValueChange={setSelectedConcern}
@@ -585,42 +415,9 @@ ${recommendationCase?.recommendedProducts.map((p) => `• ${p.name}`).join('\n')
 
           {/* 问题2：进展如何 */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <Label className="text-sm font-medium">
-                这次进展如何？
-              </Label>
-              {isSpeechSupported && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => isListening ? stopListening() : startListening('progress')}
-                  className={`h-8 px-2 ${isListening && listeningFor === 'progress' ? 'bg-red-100 text-red-600 hover:bg-red-200' : 'text-slate-500'}`}
-                >
-                  {isListening && listeningFor === 'progress' ? (
-                    <>
-                      <MicOff className="h-4 w-4 mr-1" />
-                      停止
-                    </>
-                  ) : (
-                    <>
-                      <Mic className="h-4 w-4 mr-1" />
-                      语音
-                    </>
-                  )}
-                </Button>
-              )}
-            </div>
-            {isListening && listeningFor === 'progress' && (
-              <div className="mb-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
-                <p className="text-xs text-blue-600 flex items-center gap-1">
-                  <Mic className="h-3 w-3 animate-pulse" />
-                  正在聆听...
-                </p>
-                {transcript && (
-                  <p className="text-xs text-blue-500 mt-1">识别到：{transcript}</p>
-                )}
-              </div>
-            )}
+            <Label className="text-sm font-medium mb-2 block">
+              这次进展如何？
+            </Label>
             <RadioGroup
               value={selectedProgress}
               onValueChange={setSelectedProgress}
@@ -748,10 +545,4 @@ ${recommendationCase?.recommendedProducts.map((p) => `• ${p.name}`).join('\n')
       </Card>
     </div>
   );
-}
-
-// 扩展 Window 接口以支持 Web Speech API
-interface Window {
-  SpeechRecognition: typeof SpeechRecognition;
-  webkitSpeechRecognition: typeof SpeechRecognition;
 }
