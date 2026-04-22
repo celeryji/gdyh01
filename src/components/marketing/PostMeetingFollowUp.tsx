@@ -101,14 +101,10 @@ export function PostMeetingFollowUp({
   const [selectedConcern, setSelectedConcern] = useState<string>('');
   const [selectedProgress, setSelectedProgress] = useState<string>('');
   const [suggestedNextStep, setSuggestedNextStep] = useState<string>('');
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [historyNotes, setHistoryNotes] = useState<MeetingNote[]>([]);
-  const [editingNoteId, setEditingNoteId] = useState<number | null>(null);
-  const [editingDraft, setEditingDraft] = useState<string>('');
   const [showHistory, setShowHistory] = useState(false);
-  const nextStepRef = useRef<HTMLDivElement>(null);
+  const draftRef = useRef<HTMLDivElement>(null);
 
   // 加载历史纪要
   useEffect(() => {
@@ -130,12 +126,32 @@ export function PostMeetingFollowUp({
     }
   };
 
-  const generateSummaryDraft = async () => {
+  // 自动生成纪要草稿
+  const handleGenerateDraft = async () => {
+    if (!selectedConcern || !selectedProgress) {
+      alert('请先选择客户关注点和进展');
+      return;
+    }
+
     setIsGenerating(true);
-    
     // 模拟生成过程
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    
+
+    // 根据选择智能推荐下一步
+    let step = '';
+    if (selectedProgress === '积极') {
+      step = '三天后再联系 - 趁热打铁，保持沟通';
+    } else if (selectedProgress === '犹豫') {
+      step = '先发材料 - 缓解顾虑后再跟进';
+    } else if (selectedProgress === '约下次') {
+      step = '确认时间 - 等待下次面谈';
+    } else if (selectedProgress === '暂不考虑') {
+      step = '观察状态 - 暂不主动联系';
+    } else if (selectedProgress === '已成交') {
+      step = '恭喜成交 - 进入客户维护阶段';
+    }
+    setSuggestedNextStep(step);
+
     const draft = `【沟通纪要草稿】
 
 客户：${customer.name}
@@ -146,10 +162,10 @@ export function PostMeetingFollowUp({
 ${recommendationCase?.reason || '产品咨询与资产配置建议'}
 
 ▎客户主要顾虑
-${selectedConcern ? `• ${selectedConcern}` : '待补充'}
+• ${selectedConcern}
 
 ▎当前倾向
-${selectedProgress ? `• ${selectedProgress}` : '待评估'}
+• ${selectedProgress}
 
 ▎本次查看/使用内容
 ${recommendationCase?.recommendedProducts.map((p) => `• ${p.name}`).join('\n') || '• 推荐产品详情\n• 开场话术\n• 异议处理建议'}
@@ -158,62 +174,84 @@ ${recommendationCase?.recommendedProducts.map((p) => `• ${p.name}`).join('\n')
 ✅ 是，建议继续跟进
 
 ▎推荐下一步动作
-${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
+• ${step}`;
 
     setSummaryDraft(draft);
     setIsGenerating(false);
+
+    // 滚动到草稿区域
+    setTimeout(() => {
+      draftRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
   };
 
-  const handleSubmit = () => {
-    if (selectedConcern && selectedProgress) {
-      let step = '';
-      // 根据选择智能推荐下一步
-      if (selectedProgress === '积极') {
-        step = '三天后再联系 - 趁热打铁，保持沟通';
-      } else if (selectedProgress === '犹豫') {
-        step = '先发材料 - 缓解顾虑后再跟进';
-      } else if (selectedProgress === '约下次') {
-        step = '确认时间 - 等待下次面谈';
-      } else if (selectedProgress === '暂不考虑') {
-        step = '观察状态 - 暂不主动联系';
-      } else if (selectedProgress === '已成交') {
-        step = '恭喜成交 - 进入客户维护阶段';
-      }
-      setSuggestedNextStep(step);
-      // 延迟滚动，等状态更新后执行
-      setTimeout(() => {
-        nextStepRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
-    }
-  };
-
-  const handleEditNote = (note: MeetingNote) => {
-    setEditingNoteId(note.id);
-    setEditingDraft(note.summary_draft || '');
-  };
-
-  const handleSaveEdit = async () => {
-    if (editingNoteId === null) return;
-    setIsSaving(true);
+  // 保存纪要
+  const handleSave = async () => {
+    const isSaving = true; // 用于UI反馈
     try {
-      const res = await fetch(`/api/meeting-notes?id=${editingNoteId}`, {
-        method: 'PUT',
+      const res = await fetch('/api/meeting-notes', {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          meeting_topic: extractTopicFromDraft(editingDraft),
-          summary_draft: editingDraft,
+          customer_id: customer.id,
+          customer_name: customer.name,
+          meeting_topic: suggestedNextStep.split(' - ')[0] || '会后反馈',
+          customer_concern: selectedConcern,
+          current_progress: selectedProgress,
+          summary_draft: summaryDraft,
+          next_step: suggestedNextStep,
         }),
       });
       const result = await res.json();
       if (result.success) {
-        setEditingNoteId(null);
-        setEditingDraft('');
+        alert('纪要已保存到历史记录');
+        // 回到初始状态
+        setSummaryDraft('');
+        setSelectedConcern('');
+        setSelectedProgress('');
+        setSuggestedNextStep('');
+        await loadHistoryNotes();
+      }
+    } catch {
+      alert('保存失败');
+    }
+  };
+
+  // 修改纪要
+  const handleEditNote = (note: MeetingNote) => {
+    // 加载到编辑区域
+    setSelectedConcern(note.customer_concern || '');
+    setSelectedProgress(note.current_progress || '');
+    setSuggestedNextStep(note.next_step || '');
+    setSummaryDraft(note.summary_draft || '');
+    setShowHistory(false);
+    // 滚动到编辑区域
+    setTimeout(() => {
+      document.getElementById('followup-editor')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
+  const handleSaveEdit = async (noteId: number, newDraft: string) => {
+    try {
+      const res = await fetch(`/api/meeting-notes?id=${noteId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          meeting_topic: suggestedNextStep.split(' - ')[0] || '会后反馈',
+          summary_draft: newDraft,
+        }),
+      });
+      const result = await res.json();
+      if (result.success) {
+        alert('修改成功');
+        setSummaryDraft('');
+        setSelectedConcern('');
+        setSelectedProgress('');
+        setSuggestedNextStep('');
         await loadHistoryNotes();
       }
     } catch {
       alert('修改失败');
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -230,53 +268,6 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
     } catch {
       alert('删除失败');
     }
-  };
-
-  const handleConfirmAndSave = async () => {
-    setIsSaving(true);
-    try {
-      const res = await fetch('/api/meeting-notes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer_id: customer.id,
-          customer_name: customer.name,
-          meeting_topic: '会后轻反馈',
-          customer_concern: selectedConcern,
-          current_progress: selectedProgress,
-          summary_draft: summaryDraft,
-          next_step: suggestedNextStep,
-        }),
-      });
-      const result = await res.json();
-      if (result.success) {
-        alert('纪要已保存到历史记录');
-        // 回到初始状态
-        setSummaryDraft('');
-        setSelectedConcern('');
-        setSelectedProgress('');
-        setSuggestedNextStep('');
-        // 重新加载历史纪要
-        await loadHistoryNotes();
-      } else {
-        alert('保存失败: ' + (result.error || '未知错误'));
-      }
-    } catch (err) {
-      console.error('保存纪要失败:', err);
-      alert('保存失败，请重试');
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  // 从纪要草稿中提取沟通主题
-  const extractTopicFromDraft = (draft: string): string => {
-    const match = draft.match(/▎本次沟通主题\n(.+)/);
-    if (match) {
-      const topic = match[1].trim();
-      return topic.startsWith('•') ? topic.substring(1).trim() : topic;
-    }
-    return recommendationCase?.reason || '产品咨询与资产配置建议';
   };
 
   const formatDate = (dateStr: string) => {
@@ -369,36 +360,7 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                       </Badge>
                     )}
                   </div>
-                  {editingNoteId === note.id ? (
-                    <div className="mt-2 space-y-2">
-                      <Textarea
-                        value={editingDraft}
-                        onChange={(e) => setEditingDraft(e.target.value)}
-                        className="min-h-[120px] font-mono text-xs"
-                      />
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          onClick={handleSaveEdit}
-                          disabled={isSaving}
-                          className="h-7 text-xs bg-blue-600 hover:bg-blue-700"
-                        >
-                          保存
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setEditingNoteId(null);
-                            setEditingDraft('');
-                          }}
-                          className="h-7 text-xs"
-                        >
-                          取消
-                        </Button>
-                      </div>
-                    </div>
-                  ) : note.summary_draft ? (
+                  {note.summary_draft && (
                     <details className="mt-2">
                       <summary className="text-xs text-slate-500 cursor-pointer hover:text-slate-700">
                         查看详情
@@ -407,7 +369,7 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
                         {note.summary_draft}
                       </pre>
                     </details>
-                  ) : null}
+                  )}
                 </div>
               ))}
             </CardContent>
@@ -415,89 +377,8 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
         </Card>
       )}
 
-      {/* 沟通纪要草稿 */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <FileText className="h-5 w-5 text-blue-600" />
-            沟通纪要草稿
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {!summaryDraft ? (
-            <div className="text-center py-4">
-              <p className="text-sm text-gray-500 mb-3">
-                基于本次查看的内容和客户信息，自动生成沟通纪要
-              </p>
-              <Button
-                onClick={generateSummaryDraft}
-                disabled={isGenerating}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    正在生成...
-                  </>
-                ) : (
-                  <>
-                    <FileText className="h-4 w-4 mr-2" />
-                    生成纪要草稿
-                  </>
-                )}
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <Textarea
-                value={summaryDraft}
-                onChange={(e) => setSummaryDraft(e.target.value)}
-                className="min-h-[200px] font-mono text-sm"
-              />
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={async () => {
-                    setIsSaving(true);
-                    try {
-                      const res = await fetch('/api/meeting-notes', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                          customer_id: customer.id,
-                          customer_name: customer.name,
-                          meeting_topic: extractTopicFromDraft(summaryDraft),
-                          summary_draft: summaryDraft,
-                        }),
-                      });
-                      const result = await res.json();
-                      if (result.success) {
-                        alert('纪要已保存到历史记录');
-                        setSummaryDraft(''); // 清空草稿，回到初始状态
-                        await loadHistoryNotes();
-                      }
-                    } catch {
-                      alert('保存失败');
-                    } finally {
-                      setIsSaving(false);
-                    }
-                  }}
-                  disabled={isSaving}
-                >
-                  <FileText className="h-4 w-4 mr-2" />
-                  保存并继续添加
-                </Button>
-                <p className="text-xs text-gray-500 self-center">
-                  保存后可继续添加新纪要
-                </p>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* 极轻反馈输入 */}
-      <Card>
+      {/* 会后反馈编辑区 */}
+      <Card id="followup-editor">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-green-600" />
@@ -556,102 +437,112 @@ ${suggestedNextStep || '• 发送产品资料\n• 3天后电话跟进'}`;
             </RadioGroup>
           </div>
 
-          <Button
-            onClick={handleSubmit}
-            disabled={!selectedConcern || !selectedProgress}
-            className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800"
-          >
-            确认并获取建议
-          </Button>
+          {/* 下一步建议（选择后显示） */}
+          {suggestedNextStep && (
+            <>
+              <Separator />
+              <div>
+                <Label className="text-sm font-medium mb-2 block">
+                  下一步建议
+                </Label>
+                <div className="p-3 bg-amber-50 rounded-lg border border-amber-200 mb-2">
+                  <p className="font-medium text-amber-800">{suggestedNextStep}</p>
+                </div>
+                <p className="text-xs text-gray-500 mb-2">其他可选方案：</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {NEXT_STEP_SUGGESTIONS.filter(
+                    (s) => !suggestedNextStep.includes(s.type)
+                  )
+                    .slice(0, 4)
+                    .map((suggestion) => {
+                      const Icon = suggestion.icon;
+                      return (
+                        <div
+                          key={suggestion.type}
+                          className={`p-2 rounded-lg border ${suggestion.color} flex items-center gap-2 cursor-pointer hover:shadow-sm transition-shadow`}
+                          onClick={() => setSuggestedNextStep(suggestion.type)}
+                        >
+                          <Icon className={`h-4 w-4 ${suggestion.iconColor}`} />
+                          <span className="text-xs font-medium">{suggestion.type}</span>
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* 生成/编辑草稿 */}
+          {summaryDraft && (
+            <>
+              <Separator />
+              <div ref={draftRef}>
+                <Label className="text-sm font-medium mb-2 block">
+                  沟通纪要草稿（可编辑）
+                </Label>
+                <Textarea
+                  value={summaryDraft}
+                  onChange={(e) => setSummaryDraft(e.target.value)}
+                  className="min-h-[200px] font-mono text-sm"
+                />
+              </div>
+            </>
+          )}
+
+          {/* 操作按钮 */}
+          <div className="flex gap-2">
+            {!summaryDraft ? (
+              <Button
+                onClick={handleGenerateDraft}
+                disabled={!selectedConcern || !selectedProgress || isGenerating}
+                className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    生成纪要中...
+                  </>
+                ) : (
+                  <>
+                    <FileText className="h-4 w-4 mr-2" />
+                    生成纪要草稿
+                  </>
+                )}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  onClick={handleGenerateDraft}
+                  disabled={isGenerating}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  重新生成
+                </Button>
+                <Button
+                  onClick={handleSave}
+                  className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+                >
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  保存纪要
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSummaryDraft('');
+                    setSelectedConcern('');
+                    setSelectedProgress('');
+                    setSuggestedNextStep('');
+                  }}
+                >
+                  取消
+                </Button>
+              </>
+            )}
+          </div>
         </CardContent>
       </Card>
-
-      {/* 下一步建议 */}
-      {suggestedNextStep && !isSubmitted && (
-        <Card ref={nextStepRef} className="border-l-4 border-l-green-500">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Lightbulb className="h-5 w-5 text-amber-500" />
-              下一步建议
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="p-4 bg-amber-50 rounded-lg border border-amber-200">
-              <p className="font-medium text-amber-800">{suggestedNextStep}</p>
-            </div>
-            
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-gray-700">其他可选方案：</p>
-              {NEXT_STEP_SUGGESTIONS.filter(
-                (s) => !suggestedNextStep.includes(s.type)
-              )
-                .slice(0, 3)
-                .map((suggestion) => {
-                  const Icon = suggestion.icon;
-                  return (
-                    <div
-                      key={suggestion.type}
-                      className={`p-3 rounded-lg border ${suggestion.color} flex items-center gap-3 cursor-pointer hover:shadow-sm transition-shadow`}
-                      onClick={() => setSuggestedNextStep(suggestion.type)}
-                    >
-                      <Icon className={`h-5 w-5 ${suggestion.iconColor}`} />
-                      <div>
-                        <p className="font-medium text-sm">{suggestion.type}</p>
-                        <p className="text-xs text-gray-600">
-                          {suggestion.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-
-            <Button
-              onClick={handleConfirmAndSave}
-              disabled={isSaving}
-              className="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800"
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  保存中...
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
-                  确认并保存纪要
-                </>
-              )}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* 提交成功 */}
-      {isSubmitted && (
-        <Card className="border-l-4 border-l-emerald-500 bg-emerald-50">
-          <CardContent className="py-6 text-center">
-            <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-emerald-600" />
-            <p className="font-medium text-emerald-800">纪要已保存</p>
-            <p className="text-sm text-emerald-600 mt-1">
-              系统将在合适的时机提醒您跟进
-            </p>
-            <Button
-              variant="outline"
-              className="mt-4 border-emerald-300 text-emerald-700"
-              onClick={() => {
-                setIsSubmitted(false);
-                setSummaryDraft('');
-                setSelectedConcern('');
-                setSelectedProgress('');
-                setSuggestedNextStep('');
-              }}
-            >
-              继续添加新纪要
-            </Button>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }
