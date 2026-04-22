@@ -40,6 +40,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
   const recognitionRef = useRef<any>(null);
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isRecordingRef = useRef(false);
+  const interimTranscriptRef = useRef('');
 
   useEffect(() => {
     setIsClient(true);
@@ -57,23 +58,28 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
 
       recognition.onresult = (event: any) => {
         let finalTranscript = '';
-        let interimTranscript = '';
+        interimTranscriptRef.current = '';
 
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
             finalTranscript += transcript;
           } else {
-            interimTranscript += transcript;
+            interimTranscriptRef.current += transcript;
           }
         }
 
+        // 处理最终结果
         if (finalTranscript) {
           setInput((prev) => prev + finalTranscript);
-        } else if (interimTranscript) {
+        }
+        
+        // 处理临时结果 - 更新输入框
+        if (interimTranscriptRef.current) {
           setInput((prev) => {
-            const baseText = prev.replace(/🎤.*$/, '').trim();
-            return baseText ? `${baseText} 🎤${interimTranscript}` : `🎤${interimTranscript}`;
+            // 移除之前的临时识别结果，只保留最终确认的文本
+            const baseText = prev;
+            return baseText + interimTranscriptRef.current;
           });
         }
       };
@@ -83,14 +89,15 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
         isRecordingRef.current = false;
         setIsRecording(false);
         setRecordingTime(0);
+        interimTranscriptRef.current = '';
         if (recordingTimerRef.current) {
           clearInterval(recordingTimerRef.current);
         }
-        setInput((prev) => prev.replace(/🎤.*$/, ''));
       };
 
       recognition.onend = () => {
         if (isRecordingRef.current) {
+          // 如果还在录音状态，重启识别
           try {
             recognition.start();
           } catch {
@@ -100,10 +107,10 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
         } else {
           setIsRecording(false);
           setRecordingTime(0);
+          interimTranscriptRef.current = '';
           if (recordingTimerRef.current) {
             clearInterval(recordingTimerRef.current);
           }
-          setInput((prev) => prev.replace(/🎤.*$/, ''));
         }
       };
 
@@ -215,7 +222,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       ]);
     } finally {
       setIsLoading(false);
-      setInput(currentInput);
+      setInput('');
       scrollToBottom();
     }
   };
@@ -229,16 +236,21 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
 
   const toggleRecording = async () => {
     if (isRecordingRef.current) {
+      // 停止录音
       if (recognitionRef.current) {
         isRecordingRef.current = false;
-        recognitionRef.current.stop();
+        try {
+          recognitionRef.current.stop();
+        } catch (e) {
+          console.error('Error stopping recognition:', e);
+        }
       }
       setIsRecording(false);
       if (recordingTimerRef.current) {
         clearInterval(recordingTimerRef.current);
       }
-      setInput((prev) => prev.replace(/🎤.*$/, ''));
     } else {
+      // 开始录音
       if (!recognitionRef.current) {
         alert('语音识别未初始化，请刷新页面重试');
         return;
@@ -247,6 +259,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       try {
         await navigator.mediaDevices.getUserMedia({ audio: true });
         isRecordingRef.current = true;
+        interimTranscriptRef.current = '';
         recognitionRef.current.start();
         setIsRecording(true);
         setRecordingTime(0);
@@ -271,14 +284,14 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
   if (!isClient || !mountedTime) {
     return (
       <Card className="h-full flex flex-col">
-        <CardHeader className="pb-3 flex-shrink-0">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <MessageCircle className="h-5 w-5 text-blue-600" />
+        <CardHeader className="pb-2 flex-shrink-0">
+          <CardTitle className="text-base flex items-center gap-2">
+            <MessageCircle className="h-4 w-4 text-blue-600" />
             AI经营副驾
           </CardTitle>
         </CardHeader>
         <CardContent className="flex-1 flex items-center justify-center">
-          <div className="animate-pulse text-slate-400">加载中...</div>
+          <div className="animate-pulse text-slate-400 text-sm">加载中...</div>
         </CardContent>
       </Card>
     );
@@ -286,89 +299,42 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
 
   return (
     <Card className="h-full flex flex-col">
-      <CardHeader className="pb-3 flex-shrink-0">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <MessageCircle className="h-5 w-5 text-blue-600" />
+      <CardHeader className="pb-2 flex-shrink-0">
+        <CardTitle className="text-base flex items-center gap-2">
+          <MessageCircle className="h-4 w-4 text-blue-600" />
           AI经营副驾
         </CardTitle>
         {customerName && (
-          <p className="text-sm text-slate-500">
+          <p className="text-xs text-slate-500">
             正在为 <span className="font-medium text-slate-700">{customerName}</span> 提供服务
           </p>
         )}
       </CardHeader>
 
       {/* 消息列表 */}
-      <CardContent className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
-        {/* 欢迎引导卡片 - 只有初始消息时显示 */}
-        {messages.length === 1 && (
-          <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-4 border border-blue-100 mb-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="h-4 w-4 text-blue-600" />
-              <span className="text-sm font-medium text-blue-800">AI经营副驾</span>
-            </div>
-            <p className="text-xs text-slate-600 mb-3">
-              我可以帮您分析客户、生成营销话术、解答产品问题。请选择下方快捷问题或直接输入您的问题。
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs h-8 bg-white/80 hover:bg-white border-slate-200 justify-start"
-                onClick={() => setInput('分析这位客户的资产配置情况')}
-              >
-                分析客户资产配置
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs h-8 bg-white/80 hover:bg-white border-slate-200 justify-start"
-                onClick={() => setInput('生成产品推荐话术')}
-              >
-                生成产品推荐话术
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs h-8 bg-white/80 hover:bg-white border-slate-200 justify-start"
-                onClick={() => setInput('这位客户有什么投资风险需要注意？')}
-              >
-                投资风险提示
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs h-8 bg-white/80 hover:bg-white border-slate-200 justify-start"
-                onClick={() => setInput('如何应对客户关于收益率的异议？')}
-              >
-                异议处理建议
-              </Button>
-            </div>
-          </div>
-        )}
-
+      <CardContent className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
         {messages.map((message) => (
           <div
             key={message.id}
-            className={`flex gap-3 ${
+            className={`flex gap-2 ${
               message.role === 'user' ? 'flex-row-reverse' : ''
             }`}
           >
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
                 message.role === 'user'
                   ? 'bg-blue-600 text-white'
                   : 'bg-gradient-to-br from-blue-500 to-purple-600 text-white'
               }`}
             >
               {message.role === 'user' ? (
-                <User className="h-4 w-4" />
+                <User className="h-3 w-3" />
               ) : (
-                <Bot className="h-4 w-4" />
+                <Bot className="h-3 w-3" />
               )}
             </div>
             <div
-              className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${
+              className={`max-w-[80%] rounded-xl px-3 py-1.5 ${
                 message.role === 'user'
                   ? 'bg-blue-600 text-white rounded-tr-sm'
                   : 'bg-slate-100 text-slate-800 rounded-tl-sm'
@@ -388,38 +354,75 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
         <div ref={messagesEndRef} />
       </CardContent>
 
+      {/* 快捷问题 - 始终显示 */}
+      <div className="px-3 pb-2 flex-shrink-0">
+        <div className="grid grid-cols-2 gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-xs h-7 bg-white/80 hover:bg-white border-slate-200 justify-start"
+            onClick={() => setInput('分析这位客户的资产配置情况')}
+          >
+            分析客户资产配置
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-xs h-7 bg-white/80 hover:bg-white border-slate-200 justify-start"
+            onClick={() => setInput('生成产品推荐话术')}
+          >
+            生成产品推荐话术
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-xs h-7 bg-white/80 hover:bg-white border-slate-200 justify-start"
+            onClick={() => setInput('这位客户有什么投资风险需要注意？')}
+          >
+            投资风险提示
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-xs h-7 bg-white/80 hover:bg-white border-slate-200 justify-start"
+            onClick={() => setInput('如何应对客户关于收益率的异议？')}
+          >
+            异议处理建议
+          </Button>
+        </div>
+      </div>
+
       {/* 输入区域 */}
-      <div className="px-4 py-3 bg-white border-t border-slate-200 rounded-b-lg flex-shrink-0">
+      <div className="px-3 py-2 bg-white border-t border-slate-200 rounded-b-lg flex-shrink-0">
         {isRecording && (
-          <div className="flex items-center gap-3 mb-2 px-3 py-2 bg-red-50 rounded-lg border border-red-200 animate-pulse">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-              <span className="text-sm text-red-600 font-medium">录音中</span>
-            </div>
-            <span className="text-sm text-red-500 font-mono">
+          <div className="flex items-center gap-2 mb-2 px-2 py-1.5 bg-red-50 rounded-lg border border-red-200">
+            <div className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+            <span className="text-xs text-red-600 font-medium">录音中</span>
+            <span className="text-xs text-red-500 font-mono ml-auto">
               {formatTime(recordingTime)}
             </span>
           </div>
         )}
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           <Input
             ref={inputRef}
-            placeholder={isRecording ? "正在识别语音..." : "输入您的问题，或点击麦克风语音输入..."}
-            value={input.replace(/🎤.*$/, '')}
+            placeholder={isRecording ? "正在识别语音..." : "输入问题..."}
+            value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={handleKeyPress}
-            disabled={isLoading || isRecording}
-            className="flex-1 h-10 px-4 bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition-all duration-200 rounded-xl"
+            disabled={isLoading}
+            className="flex-1 h-9 px-3 text-sm bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-400 rounded-lg"
           />
           
           {isSpeechSupported ? (
             <Button
               onClick={toggleRecording}
               disabled={isLoading}
-              className={`h-10 w-10 p-0 transition-all duration-200 rounded-xl ${
+              size="sm"
+              className={`h-9 w-9 p-0 rounded-lg ${
                 isRecording
-                  ? 'bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 shadow-md animate-pulse'
-                  : 'bg-gradient-to-br from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 shadow-md'
+                  ? 'bg-red-500 hover:bg-red-600'
+                  : 'bg-slate-600 hover:bg-slate-700'
               }`}
               title={isRecording ? "停止录音" : "语音输入"}
             >
@@ -430,22 +433,27 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
               )}
             </Button>
           ) : (
-            <Badge variant="outline" className="h-10 px-3 text-xs text-slate-500">
+            <Badge variant="outline" className="h-9 px-2 text-xs text-slate-500">
               不支持语音
             </Badge>
           )}
           
           <Button
             onClick={handleSend}
-            disabled={isLoading || !input.trim() || isRecording}
-            className="h-10 w-10 p-0 bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-md transition-all duration-200 rounded-xl"
+            disabled={isLoading || !input.trim()}
+            size="sm"
+            className="h-9 w-9 p-0 bg-blue-600 hover:bg-blue-700 rounded-lg"
           >
-            <Send className="h-4 w-4" />
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="h-4 w-4" />
+            )}
           </Button>
         </div>
         {!isSpeechSupported && (
-          <p className="text-xs text-slate-400 mt-1.5 px-1">
-            提示：推荐使用 Chrome、Edge 或 Safari 浏览器以获得语音输入体验
+          <p className="text-xs text-slate-400 mt-1">
+            提示：推荐使用 Chrome、Edge 或 Safari 浏览器
           </p>
         )}
       </div>
