@@ -37,15 +37,14 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       content: customerContext
         ? `您好！我是您的AI经营副驾 💼
 
-基于客户「${customerContext.customerName}」的信息，我可以帮您：
+基于「${customerContext.customerName}」的信息：
 
 ① 分析客户资产配置
 ② 推荐适合产品
 ③ 生成营销话术
 ④ 处理客户异议
-⑤ 制定跟进策略
 
-当前客户：${customerContext.customerName} | ${customerContext.riskLevel} | ${customerContext.totalAssets.toLocaleString()}元
+客户：${customerContext.customerName} | ${customerContext.riskLevel} | ${customerContext.totalAssets.toLocaleString()}元
 
 请问有什么可以帮您？`
         : `您好！我是光大银行AI经营副驾 💼
@@ -55,9 +54,9 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 ① 客户经营建议
 ② 产品推荐
 ③ 话术生成
-④ 营销策略指导
+④ 营销策略
 
-请问有什么可以帮您？`,
+请告诉我您的需求！`,
       timestamp: new Date(),
     },
   ]);
@@ -203,8 +202,8 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
       {/* 消息区域 */}
       <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
         {/* 对话列表 */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400">
-          <div className="space-y-4">
+        <div className="flex-1 overflow-y-auto px-4 py-3 scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent hover:scrollbar-thumb-slate-400">
+          <div className="space-y-3">
             {messages.map((message) => (
               <div
                 key={message.id}
@@ -221,17 +220,17 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
 
                 {/* 消息气泡 */}
                 <div
-                  className={`max-w-[75%] rounded-2xl px-4 py-3 shadow-sm ${
+                  className={`max-w-[75%] rounded-2xl px-4 py-2 shadow-sm ${
                     message.role === 'user'
                       ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white rounded-br-md'
                       : 'bg-white border border-slate-200 text-slate-800 rounded-bl-md'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap text-[14px] leading-relaxed leading-7">
+                  <p className="whitespace-pre-wrap text-[13px] leading-relaxed">
                     {message.content}
                   </p>
                   <p
-                    className={`text-[11px] mt-2 ${
+                    className={`text-[10px] mt-1.5 ${
                       message.role === 'user'
                         ? 'text-blue-100'
                         : 'text-slate-400'
