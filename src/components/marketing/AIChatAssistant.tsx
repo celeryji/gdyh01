@@ -286,7 +286,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
         </div>
 
         {/* 快捷问题 */}
-        <div className="px-4 py-2 bg-slate-50 border-t border-slate-200">
+        <div className="px-4 py-2 bg-slate-50 border-t border-slate-200 flex-shrink-0">
           <div className="flex items-center gap-2 mb-2">
             <MessageCircle className="h-3 w-3 text-slate-500" />
             <span className="text-xs font-medium text-slate-600">快捷问题</span>
@@ -307,7 +307,7 @@ export function AIChatAssistant({ customerContext }: AIChatAssistantProps) {
         </div>
 
         {/* 输入区域 */}
-        <div className="px-4 py-3 bg-white border-t border-slate-200 rounded-b-lg">
+        <div className="px-4 py-3 bg-white border-t border-slate-200 rounded-b-lg flex-shrink-0">
           <div className="flex gap-2">
             <Input
               ref={inputRef}
