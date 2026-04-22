@@ -95,7 +95,7 @@ export default function MarketingAssistantPage() {
       {/* 主内容区 */}
       <main className="container mx-auto px-6 py-6">
         {activeTab === 'dashboard' && !selectedCustomerId && (
-          <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
             <div className="xl:col-span-3">
               <HomeAIDashboard
                 dailyRecommendations={mockDailyRecommendations}
@@ -104,22 +104,22 @@ export default function MarketingAssistantPage() {
                 onCustomerClick={handleCustomerClick}
               />
             </div>
-            <div className="xl:col-span-1">
+            <div className="xl:col-span-2">
               <AIChatAssistant />
             </div>
           </div>
         )}
 
         {activeTab === 'customers' && !selectedCustomerId && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
+          <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
+            <div className="xl:col-span-3">
               <CustomerListEnhanced
                 customers={mockCustomers}
                 recommendations={mockDailyRecommendations}
                 onCustomerClick={handleCustomerClick}
               />
             </div>
-            <div className="lg:col-span-1">
+            <div className="xl:col-span-2">
               <AIChatAssistant />
             </div>
           </div>
