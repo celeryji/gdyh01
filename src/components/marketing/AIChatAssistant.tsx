@@ -299,8 +299,8 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
 
   return (
     <Card className="h-full flex flex-col">
-      <CardHeader className="pb-2 flex-shrink-0">
-        <CardTitle className="text-base flex items-center gap-2">
+      <CardHeader className="py-1.5 px-3 flex-shrink-0">
+        <CardTitle className="text-sm flex items-center gap-1.5">
           <MessageCircle className="h-4 w-4 text-blue-600" />
           AI经营副驾
         </CardTitle>
@@ -312,12 +312,12 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       </CardHeader>
 
       {/* 快捷问题 - 始终显示在顶部 */}
-      <div className="px-2 pb-2 flex-shrink-0">
+      <div className="px-2 pb-1.5 flex-shrink-0">
         <div className="grid grid-cols-2 gap-1">
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-6 px-1 bg-white/80 hover:bg-white border-slate-200 justify-start truncate"
+            className="text-xs h-6 px-1 bg-white hover:bg-slate-50 border-slate-200 justify-start truncate"
             onClick={() => setInput('分析这位客户的资产配置情况')}
           >
             分析客户资产配置
@@ -325,7 +325,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-6 px-1 bg-white/80 hover:bg-white border-slate-200 justify-start truncate"
+            className="text-xs h-6 px-1 bg-white hover:bg-slate-50 border-slate-200 justify-start truncate"
             onClick={() => setInput('生成产品推荐话术')}
           >
             生成产品推荐话术
@@ -333,7 +333,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-6 px-1 bg-white/80 hover:bg-white border-slate-200 justify-start truncate"
+            className="text-xs h-6 px-1 bg-white hover:bg-slate-50 border-slate-200 justify-start truncate"
             onClick={() => setInput('这位客户有什么投资风险需要注意？')}
           >
             投资风险提示
@@ -341,7 +341,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-6 px-1 bg-white/80 hover:bg-white border-slate-200 justify-start truncate"
+            className="text-xs h-6 px-1 bg-white hover:bg-slate-50 border-slate-200 justify-start truncate"
             onClick={() => setInput('如何应对客户关于收益率的异议？')}
           >
             异议处理建议
@@ -400,9 +400,9 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       </CardContent>
 
       {/* 输入区域 */}
-      <div className="px-2 py-1.5 bg-white border-t border-slate-200 rounded-b-lg flex-shrink-0">
+      <div className="px-2 py-1 bg-white border-t border-slate-200 rounded-b-lg flex-shrink-0">
         {isRecording && (
-          <div className="flex items-center gap-2 mb-2 px-2 py-1.5 bg-red-50 rounded-lg border border-red-200">
+          <div className="flex items-center gap-2 mb-1 px-2 py-1 bg-red-50 rounded border border-red-200">
             <div className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
             <span className="text-xs text-red-600 font-medium">录音中</span>
             <span className="text-xs text-red-500 font-mono ml-auto">
@@ -418,7 +418,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={handleKeyPress}
             disabled={isLoading}
-            className="flex-1 h-9 px-3 text-sm bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-400 rounded-lg"
+            className="flex-1 h-8 px-2 text-sm bg-slate-50 border-slate-200 focus:bg-white focus:border-blue-400 rounded-md"
           />
           
           {isSpeechSupported ? (
@@ -426,7 +426,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
               onClick={toggleRecording}
               disabled={isLoading}
               size="sm"
-              className={`h-9 w-9 p-0 rounded-lg ${
+              className={`h-8 w-8 p-0 rounded-md ${
                 isRecording
                   ? 'bg-red-500 hover:bg-red-600'
                   : 'bg-slate-600 hover:bg-slate-700'
@@ -434,13 +434,13 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
               title={isRecording ? "停止录音" : "语音输入"}
             >
               {isRecording ? (
-                <MicOff className="h-4 w-4" />
+                <MicOff className="h-3.5 w-3.5" />
               ) : (
-                <Mic className="h-4 w-4" />
+                <Mic className="h-3.5 w-3.5" />
               )}
             </Button>
           ) : (
-            <Badge variant="outline" className="h-9 px-2 text-xs text-slate-500">
+            <Badge variant="outline" className="h-8 px-2 text-xs text-slate-500">
               不支持语音
             </Badge>
           )}
@@ -449,12 +449,12 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
             onClick={handleSend}
             disabled={isLoading || !input.trim()}
             size="sm"
-            className="h-9 w-9 p-0 bg-blue-600 hover:bg-blue-700 rounded-lg"
+            className="h-8 w-8 p-0 bg-blue-600 hover:bg-blue-700 rounded-md"
           >
             {isLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Send className="h-4 w-4" />
+              <Send className="h-3.5 w-3.5" />
             )}
           </Button>
         </div>
