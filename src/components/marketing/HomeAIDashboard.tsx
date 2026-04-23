@@ -10,7 +10,8 @@ import {
   TrendingUp,
   Lightbulb,
   Copy,
-  Send
+  Send,
+  Image
 } from 'lucide-react';
 import { DailyRecommendation, MarketingMaterial, MarketInsight } from '@/types/marketing';
 
@@ -191,15 +192,29 @@ export function HomeAIDashboard({
                   <Badge variant="outline" className="text-xs">
                     {material.type}
                   </Badge>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => copyToClipboard(material.content)}
-                    className="h-7 px-2 text-xs"
-                  >
-                    <Copy className="h-3 w-3 mr-1" />
-                    复制
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    {material.imageUrl && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => copyToClipboard(material.imageUrl || '')}
+                        className="h-7 px-2 text-xs"
+                        title="复制图片链接"
+                      >
+                        <Image className="h-3 w-3 mr-1" />
+                        图
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => copyToClipboard(material.content)}
+                      className="h-7 px-2 text-xs"
+                    >
+                      <Copy className="h-3 w-3 mr-1" />
+                      文
+                    </Button>
+                  </div>
                 </div>
                 {material.imageUrl && (
                   <div className="mb-2 rounded-md overflow-hidden">

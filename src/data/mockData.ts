@@ -430,7 +430,7 @@ export const mockDailyMaterials: MarketingMaterial[] = [
     suitableCustomers: ['稳健型', '保守型'],
     tags: ['市场解读', '固收推荐', '互动话术'],
     copyable: true,
-    imageUrl: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&h=200&fit=crop',
+    imageUrl: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=600&h=400&fit=crop',
   },
   {
     id: 'M002',
@@ -439,7 +439,7 @@ export const mockDailyMaterials: MarketingMaterial[] = [
     suitableCustomers: ['稳健型', '保守型', '新客户'],
     tags: ['产品介绍', '固收类'],
     copyable: true,
-    imageUrl: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=400&h=200&fit=crop',
+    imageUrl: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&h=400&fit=crop',
   },
   {
     id: 'M003',
@@ -448,7 +448,7 @@ export const mockDailyMaterials: MarketingMaterial[] = [
     suitableCustomers: ['平衡型', '进取型'],
     tags: ['市场观点', '权益类', '专业形象'],
     copyable: true,
-    imageUrl: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=400&h=200&fit=crop',
+    imageUrl: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&h=400&fit=crop',
   },
   {
     id: 'M004',
@@ -457,7 +457,7 @@ export const mockDailyMaterials: MarketingMaterial[] = [
     suitableCustomers: ['平衡型', '稳健型'],
     tags: ['资产配置', '组合建议', '专业内容'],
     copyable: true,
-    imageUrl: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=400&h=200&fit=crop',
+    imageUrl: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=600&h=400&fit=crop',
   },
 ];
 
