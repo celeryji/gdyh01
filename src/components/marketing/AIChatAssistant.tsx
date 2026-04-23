@@ -318,8 +318,11 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
         </p>
       </div>
 
-      {/* 快捷问题 - 胶囊形状按钮 */}
+      {/* 快捷问题 */}
       <div className="px-3 pb-2 flex-shrink-0">
+        <div className="flex items-center gap-1.5 mb-1.5">
+          <span className="text-xs text-slate-400">快捷问题</span>
+        </div>
         <div className="flex flex-wrap gap-1.5">
           <Button
             variant="outline"
