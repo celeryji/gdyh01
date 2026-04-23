@@ -156,8 +156,8 @@ export function CustomerDetail({
       {/* AI 会前副驾标签页 */}
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="overview">客户变化</TabsTrigger>
-          <TabsTrigger value="recommendation">推荐案件</TabsTrigger>
+          <TabsTrigger value="overview">客户动态</TabsTrigger>
+          <TabsTrigger value="recommendation">推荐产品</TabsTrigger>
           <TabsTrigger value="scripts">话术辅助</TabsTrigger>
           <TabsTrigger value="materials">物料支持</TabsTrigger>
           <TabsTrigger value="followup">会后跟进</TabsTrigger>
@@ -169,7 +169,7 @@ export function CustomerDetail({
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <Lightbulb className="h-5 w-5 text-amber-500" />
-                客户近期关键变化
+                客户近期动态
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -246,7 +246,7 @@ export function CustomerDetail({
           )}
         </TabsContent>
 
-        {/* 推荐案件 */}
+        {/* 推荐产品 */}
         <TabsContent value="recommendation" className="space-y-4">
           {recommendationCase ? (
             <>
@@ -399,7 +399,7 @@ export function CustomerDetail({
             <Card>
               <CardContent className="py-12 text-center text-gray-500">
                 <AlertCircle className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                <p>暂无推荐案件</p>
+                <p>暂无推荐产品</p>
               </CardContent>
             </Card>
           )}
