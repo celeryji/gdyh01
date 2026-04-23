@@ -587,6 +587,7 @@ export function CustomerDetail({
           <PostMeetingFollowUp
             customer={customer}
             recommendationCase={recommendationCase}
+            objectionResponses={objectionResponses}
           />
         </TabsContent>
       </Tabs>

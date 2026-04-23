@@ -37,6 +37,7 @@ interface MeetingNote {
 interface PostMeetingFollowUpProps {
   customer: Customer;
   recommendationCase: RecommendationCase | null;
+  objectionResponses: { objection: string; response: string }[];
 }
 
 const CUSTOMER_CONCERNS = [
@@ -95,6 +96,7 @@ const NEXT_STEP_SUGGESTIONS = [
 export function PostMeetingFollowUp({
   customer,
   recommendationCase,
+  objectionResponses,
 }: PostMeetingFollowUpProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [summaryDraft, setSummaryDraft] = useState<string>('');
@@ -152,6 +154,11 @@ export function PostMeetingFollowUp({
     }
     setSuggestedNextStep(step);
 
+    // 客户咨询问题列表
+    const objectionsText = objectionResponses.length > 0
+      ? objectionResponses.map((o, i) => `${i + 1}. ${o.objection}`).join('\n')
+      : '暂无记录';
+
     const draft = `【沟通纪要草稿】
 
 客户：${customer.name}
@@ -163,6 +170,12 @@ ${recommendationCase?.reason || '产品咨询与资产配置建议'}
 
 ▎客户主要顾虑
 • ${selectedConcern}
+
+▎客户咨询/异议问题
+${objectionResponses.length > 0
+  ? objectionResponses.slice(0, 3).map((o, i) => `${i + 1}. ${o.objection} → ${o.response.substring(0, 30)}...`).join('\n')
+  : '• 暂无记录'
+}
 
 ▎当前倾向
 • ${selectedProgress}
