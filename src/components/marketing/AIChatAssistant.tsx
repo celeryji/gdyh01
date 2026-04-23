@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Send, Bot, User, Loader2, Sparkles, MessageCircle, Mic, MicOff } from 'lucide-react';
+import { Send, Bot, User, Loader2, Zap, Mic, MicOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface Message {
@@ -290,7 +290,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       <Card className="flex flex-col" style={{ height: '100%', maxHeight: '600px' }}>
         <CardHeader className="py-1.5 px-3 flex-shrink-0">
           <CardTitle className="text-sm flex items-center gap-1.5">
-            <MessageCircle className="h-4 w-4 text-blue-600" />
+            <Zap className="h-4 w-4 text-amber-500" />
             AI经营副驾
           </CardTitle>
         </CardHeader>
@@ -305,7 +305,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
     <Card className="flex flex-col" style={{ height: '100%', maxHeight: '600px' }}>
       <CardHeader className="py-1.5 px-3 flex-shrink-0">
         <CardTitle className="text-sm flex items-center gap-1.5">
-          <MessageCircle className="h-4 w-4 text-blue-600" />
+          <Zap className="h-4 w-4 text-amber-500" />
           AI经营副驾
         </CardTitle>
         {customerName && (
@@ -324,7 +324,8 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
 
       {/* 快捷问题 */}
       <div className="px-3 pb-1.5 flex-shrink-0">
-        <div className="flex items-center gap-1.5 mb-1">
+        <div className="flex items-center gap-1 mb-1">
+          <Zap className="h-3 w-3 text-slate-400" />
           <span className="text-xs text-slate-400">快捷问题</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
