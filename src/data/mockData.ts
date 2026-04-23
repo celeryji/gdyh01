@@ -439,7 +439,7 @@ export const mockDailyMaterials: MarketingMaterial[] = [
     suitableCustomers: ['稳健型', '保守型', '新客户'],
     tags: ['产品介绍', '固收类'],
     copyable: true,
-    imageUrl: 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&h=400&fit=crop',
+    imageUrl: 'https://coze-coding-project.tos.coze.site/coze_storage_7631421859824861226/image/generate_image_83ee2eed-d5c0-4608-8872-c431533ecad2.jpeg?sign=1808445424-825517b090-0-1db110d6fc8746e55fd8d5f3be800fd1b9f1f10245c8fe0b0946ef36083d6893',
   },
   {
     id: 'M003',
