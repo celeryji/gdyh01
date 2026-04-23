@@ -283,9 +283,9 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
 
   if (!isClient || !mountedTime) {
     return (
-      <Card className="h-full flex flex-col">
-        <CardHeader className="pb-2 flex-shrink-0">
-          <CardTitle className="text-base flex items-center gap-2">
+      <Card className="flex flex-col" style={{ height: '100%', maxHeight: '600px' }}>
+        <CardHeader className="py-1.5 px-3 flex-shrink-0">
+          <CardTitle className="text-sm flex items-center gap-1.5">
             <MessageCircle className="h-4 w-4 text-blue-600" />
             AI经营副驾
           </CardTitle>
@@ -298,7 +298,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
   }
 
   return (
-    <Card className="h-full flex flex-col">
+    <Card className="flex flex-col" style={{ height: '100%', maxHeight: '600px' }}>
       <CardHeader className="py-1.5 px-3 flex-shrink-0">
         <CardTitle className="text-sm flex items-center gap-1.5">
           <MessageCircle className="h-4 w-4 text-blue-600" />
@@ -350,7 +350,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       </div>
 
       {/* 消息列表 */}
-      <CardContent className="flex-1 overflow-y-auto p-2 pt-0 space-y-2 min-h-0">
+      <CardContent className="flex-1 overflow-y-auto p-2 pt-0 space-y-2 min-h-0" style={{ maxHeight: 'calc(100% - 120px)' }}>
         {/* 欢迎说明 */}
         <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-2 border border-blue-100">
           <p className="text-xs text-slate-600 leading-relaxed">
