@@ -556,7 +556,7 @@ export function CustomerDetail({
                         <img
                           src={material.imageUrl}
                           alt={material.type}
-                          className="w-full h-40 object-cover"
+                          className="w-full h-56 object-contain bg-gray-50"
                         />
                       </div>
                     )}
