@@ -42,9 +42,12 @@ export async function POST(request: NextRequest) {
 
           for await (const chunk of llmStream) {
             if (chunk.content) {
-              controller.enqueue(encoder.encode(chunk.content.toString()));
+              // SSE格式：data: {"content": "xxx"}\n\n
+              const data = JSON.stringify({ content: chunk.content.toString() });
+              controller.enqueue(encoder.encode(`data: ${data}\n\n`));
             }
           }
+          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
           controller.close();
         } catch (error) {
           console.error('LLM stream error:', error);
@@ -55,7 +58,7 @@ export async function POST(request: NextRequest) {
 
     return new Response(stream, {
       headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
+        'Content-Type': 'text/event-stream; charset=utf-8',
         'Transfer-Encoding': 'chunked',
         'Cache-Control': 'no-cache',
         'Connection': 'keep-alive',

@@ -312,7 +312,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       </CardHeader>
 
       {/* 消息列表 */}
-      <CardContent className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
+      <CardContent className="flex-1 overflow-y-auto p-2 space-y-2 min-h-0">
         {messages.map((message) => (
           <div
             key={message.id}
@@ -355,12 +355,12 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       </CardContent>
 
       {/* 快捷问题 - 始终显示 */}
-      <div className="px-3 pb-2 flex-shrink-0">
-        <div className="grid grid-cols-2 gap-1.5">
+      <div className="px-2 pb-1 flex-shrink-0">
+        <div className="grid grid-cols-2 gap-1">
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-7 bg-white/80 hover:bg-white border-slate-200 justify-start"
+            className="text-xs h-6 px-1 bg-white/80 hover:bg-white border-slate-200 justify-start truncate"
             onClick={() => setInput('分析这位客户的资产配置情况')}
           >
             分析客户资产配置
@@ -368,7 +368,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-7 bg-white/80 hover:bg-white border-slate-200 justify-start"
+            className="text-xs h-6 px-1 bg-white/80 hover:bg-white border-slate-200 justify-start truncate"
             onClick={() => setInput('生成产品推荐话术')}
           >
             生成产品推荐话术
@@ -376,7 +376,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-7 bg-white/80 hover:bg-white border-slate-200 justify-start"
+            className="text-xs h-6 px-1 bg-white/80 hover:bg-white border-slate-200 justify-start truncate"
             onClick={() => setInput('这位客户有什么投资风险需要注意？')}
           >
             投资风险提示
@@ -384,7 +384,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
           <Button
             variant="outline"
             size="sm"
-            className="text-xs h-7 bg-white/80 hover:bg-white border-slate-200 justify-start"
+            className="text-xs h-6 px-1 bg-white/80 hover:bg-white border-slate-200 justify-start truncate"
             onClick={() => setInput('如何应对客户关于收益率的异议？')}
           >
             异议处理建议
@@ -393,7 +393,7 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       </div>
 
       {/* 输入区域 */}
-      <div className="px-3 py-2 bg-white border-t border-slate-200 rounded-b-lg flex-shrink-0">
+      <div className="px-2 py-1.5 bg-white border-t border-slate-200 rounded-b-lg flex-shrink-0">
         {isRecording && (
           <div className="flex items-center gap-2 mb-2 px-2 py-1.5 bg-red-50 rounded-lg border border-red-200">
             <div className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
