@@ -504,9 +504,10 @@ export function CustomerDetail({
                   <div
                     key={material.id}
                     className="flex bg-white rounded-lg border border-gray-200 overflow-hidden"
+                    style={{ height: material.imageUrl ? '200px' : 'auto' }}
                   >
                     {material.imageUrl && (
-                      <div className="w-48 flex-shrink-0 bg-gray-50">
+                      <div className="w-48 flex-shrink-0 bg-gray-50 h-full">
                         <img
                           src={material.imageUrl}
                           alt={material.type}
@@ -514,8 +515,8 @@ export function CustomerDetail({
                         />
                       </div>
                     )}
-                    <div className="flex-1 p-4 flex flex-col">
-                      <div className="flex items-center justify-between mb-2">
+                    <div className="flex-1 p-4 flex flex-col overflow-hidden">
+                      <div className="flex items-center justify-between mb-2 flex-shrink-0">
                         <Badge variant="outline">{material.type}</Badge>
                         <div className="flex items-center gap-2">
                           {material.imageUrl && (
@@ -561,10 +562,10 @@ export function CustomerDetail({
                           </Button>
                         </div>
                       </div>
-                      <p className="text-sm text-gray-700 whitespace-pre-wrap flex-1 overflow-y-auto">
+                      <p className="text-sm text-gray-700 whitespace-pre-wrap flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-transparent hover:scrollbar-thumb-slate-300 scrollbar-track-transparent">
                         {material.content}
                       </p>
-                      <div className="flex flex-wrap gap-1 mt-3">
+                      <div className="flex flex-wrap gap-1 mt-3 flex-shrink-0">
                         {material.tags.map((tag) => (
                           <span
                             key={tag}
