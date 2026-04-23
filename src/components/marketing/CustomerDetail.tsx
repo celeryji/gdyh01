@@ -503,75 +503,77 @@ export function CustomerDetail({
                 {materials.map((material) => (
                   <div
                     key={material.id}
-                    className="p-4 bg-white rounded-lg border border-gray-200"
+                    className="flex bg-white rounded-lg border border-gray-200 overflow-hidden"
                   >
-                    <div className="flex items-center justify-between mb-3">
-                      <Badge variant="outline">{material.type}</Badge>
-                      <div className="flex items-center gap-2">
-                        {material.imageUrl && (
+                    {material.imageUrl && (
+                      <div className="w-48 flex-shrink-0 bg-gray-50">
+                        <img
+                          src={material.imageUrl}
+                          alt={material.type}
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    )}
+                    <div className="flex-1 p-4 flex flex-col">
+                      <div className="flex items-center justify-between mb-2">
+                        <Badge variant="outline">{material.type}</Badge>
+                        <div className="flex items-center gap-2">
+                          {material.imageUrl && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                navigator.clipboard.writeText(material.imageUrl || '');
+                                setCopiedImageId(material.id);
+                                setTimeout(() => setCopiedImageId(null), 2000);
+                              }}
+                              className="h-8 px-2 text-xs"
+                            >
+                              {copiedImageId === material.id ? (
+                                <>
+                                  <Check className="h-3 w-3 mr-1 text-green-600" />
+                                  已复制
+                                </>
+                              ) : (
+                                <>
+                                  <Image className="h-3 w-3 mr-1" />
+                                  图
+                                </>
+                              )}
+                            </Button>
+                          )}
                           <Button
-                            variant="ghost"
+                            variant="outline"
                             size="sm"
-                            onClick={() => {
-                              navigator.clipboard.writeText(material.imageUrl || '');
-                              setCopiedImageId(material.id);
-                              setTimeout(() => setCopiedImageId(null), 2000);
-                            }}
-                            className="h-8 px-2 text-xs"
+                            onClick={() => copyToClipboard(material.content, material.id)}
                           >
-                            {copiedImageId === material.id ? (
+                            {copiedId === material.id ? (
                               <>
-                                <Check className="h-3 w-3 mr-1 text-green-600" />
+                                <Check className="h-4 w-4 mr-1 text-green-600" />
                                 已复制
                               </>
                             ) : (
                               <>
-                                <Image className="h-3 w-3 mr-1" />
-                                图
+                                <Copy className="h-4 w-4 mr-1" />
+                                文
                               </>
                             )}
                           </Button>
-                        )}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => copyToClipboard(material.content, material.id)}
-                        >
-                          {copiedId === material.id ? (
-                            <>
-                              <Check className="h-4 w-4 mr-1 text-green-600" />
-                              已复制
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-4 w-4 mr-1" />
-                              文
-                            </>
-                          )}
-                        </Button>
+                        </div>
                       </div>
-                    </div>
-                    {material.imageUrl && (
-                      <div className="mb-3 rounded-md overflow-hidden">
-                        <img
-                          src={material.imageUrl}
-                          alt={material.type}
-                          className="w-full h-56 object-contain bg-gray-50"
-                        />
+                      <p className="text-sm text-gray-700 whitespace-pre-wrap flex-1 overflow-y-auto">
+                        {material.content}
+                      </p>
+                      <div className="flex flex-wrap gap-1 mt-3">
+                        {material.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded whitespace-nowrap"
+                          >
+                            {tag}
+                          </span>
+                        ))}
                       </div>
-                    )}
-                    <p className="text-sm text-gray-700 whitespace-pre-wrap">
-                      {material.content}
-                    </p>
-                    <div className="flex flex-wrap gap-1 mt-3">
-                      {material.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded whitespace-nowrap"
-                        >
-                          {tag}
-                        </span>
-                      ))}
                     </div>
                   </div>
                 ))}

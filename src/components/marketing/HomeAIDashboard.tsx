@@ -186,57 +186,59 @@ export function HomeAIDashboard({
             {dailyMaterials.map((material) => (
               <div
                 key={material.id}
-                className="p-3 bg-white rounded-lg border border-gray-200"
+                className="flex bg-white rounded-lg border border-gray-200 overflow-hidden"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <Badge variant="outline" className="text-xs">
-                    {material.type}
-                  </Badge>
-                  <div className="flex items-center gap-1">
-                    {material.imageUrl && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => copyToClipboard(material.imageUrl || '')}
-                        className="h-7 px-2 text-xs"
-                        title="复制图片链接"
-                      >
-                        <Image className="h-3 w-3 mr-1" />
-                        图
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => copyToClipboard(material.content)}
-                      className="h-7 px-2 text-xs"
-                    >
-                      <Copy className="h-3 w-3 mr-1" />
-                      文
-                    </Button>
-                  </div>
-                </div>
                 {material.imageUrl && (
-                  <div className="mb-2 rounded-md overflow-hidden">
+                  <div className="w-40 flex-shrink-0 bg-gray-50">
                     <img
                       src={material.imageUrl}
                       alt={material.type}
-                      className="w-full h-32 object-cover"
+                      className="w-full h-full object-contain"
                     />
                   </div>
                 )}
-                <p className="text-sm text-gray-700 whitespace-pre-wrap max-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-transparent hover:scrollbar-thumb-slate-300 scrollbar-track-transparent transition-colors">
-                  {material.content}
-                </p>
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {material.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded whitespace-nowrap"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                <div className="flex-1 p-3 flex flex-col">
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge variant="outline" className="text-xs">
+                      {material.type}
+                    </Badge>
+                    <div className="flex items-center gap-1">
+                      {material.imageUrl && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => copyToClipboard(material.imageUrl || '')}
+                          className="h-7 px-2 text-xs"
+                          title="复制图片链接"
+                        >
+                          <Image className="h-3 w-3 mr-1" />
+                          图
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => copyToClipboard(material.content)}
+                        className="h-7 px-2 text-xs"
+                      >
+                        <Copy className="h-3 w-3 mr-1" />
+                        文
+                      </Button>
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-700 whitespace-pre-wrap flex-1 overflow-y-auto">
+                    {material.content}
+                  </p>
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {material.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded whitespace-nowrap"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             ))}
