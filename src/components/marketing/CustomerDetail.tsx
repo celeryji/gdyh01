@@ -20,6 +20,7 @@ import {
   Check,
   ChevronRight,
   Sparkles,
+  Image,
 } from 'lucide-react';
 import {
   Customer,
@@ -51,6 +52,7 @@ export function CustomerDetail({
   onBack,
 }: CustomerDetailProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedImageId, setCopiedImageId] = useState<string | null>(null);
   const [selectedStyle, setSelectedStyle] = useState<string>('服务型');
 
   const copyToClipboard = (text: string, id: string) => {
@@ -505,24 +507,59 @@ export function CustomerDetail({
                   >
                     <div className="flex items-center justify-between mb-3">
                       <Badge variant="outline">{material.type}</Badge>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => copyToClipboard(material.content, material.id)}
-                      >
-                        {copiedId === material.id ? (
-                          <>
-                            <Check className="h-4 w-4 mr-1 text-green-600" />
-                            已复制
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-4 w-4 mr-1" />
-                            复制
-                          </>
+                      <div className="flex items-center gap-2">
+                        {material.imageUrl && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              navigator.clipboard.writeText(material.imageUrl || '');
+                              setCopiedImageId(material.id);
+                              setTimeout(() => setCopiedImageId(null), 2000);
+                            }}
+                            className="h-8 px-2 text-xs"
+                          >
+                            {copiedImageId === material.id ? (
+                              <>
+                                <Check className="h-3 w-3 mr-1 text-green-600" />
+                                已复制
+                              </>
+                            ) : (
+                              <>
+                                <Image className="h-3 w-3 mr-1" />
+                                图
+                              </>
+                            )}
+                          </Button>
                         )}
-                      </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => copyToClipboard(material.content, material.id)}
+                        >
+                          {copiedId === material.id ? (
+                            <>
+                              <Check className="h-4 w-4 mr-1 text-green-600" />
+                              已复制
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-4 w-4 mr-1" />
+                              文
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </div>
+                    {material.imageUrl && (
+                      <div className="mb-3 rounded-md overflow-hidden">
+                        <img
+                          src={material.imageUrl}
+                          alt={material.type}
+                          className="w-full h-40 object-cover"
+                        />
+                      </div>
+                    )}
                     <p className="text-sm text-gray-700 whitespace-pre-wrap">
                       {material.content}
                     </p>
