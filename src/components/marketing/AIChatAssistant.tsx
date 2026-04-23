@@ -313,6 +313,13 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
 
       {/* 消息列表 */}
       <CardContent className="flex-1 overflow-y-auto p-2 space-y-2 min-h-0">
+        {/* 欢迎说明 */}
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-2 border border-blue-100 mb-2">
+          <p className="text-xs text-slate-600 leading-relaxed">
+            我可以帮您分析客户、生成营销话术、解答产品问题。
+          </p>
+        </div>
+
         {messages.map((message) => (
           <div
             key={message.id}
