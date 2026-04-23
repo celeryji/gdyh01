@@ -201,6 +201,15 @@ export function HomeAIDashboard({
                     复制
                   </Button>
                 </div>
+                {material.imageUrl && (
+                  <div className="mb-2 rounded-md overflow-hidden">
+                    <img
+                      src={material.imageUrl}
+                      alt={material.type}
+                      className="w-full h-32 object-cover"
+                    />
+                  </div>
+                )}
                 <p className="text-sm text-gray-700 whitespace-pre-wrap max-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-transparent hover:scrollbar-thumb-slate-300 scrollbar-track-transparent transition-colors">
                   {material.content}
                 </p>
