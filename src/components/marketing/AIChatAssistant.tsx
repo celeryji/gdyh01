@@ -93,6 +93,10 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
         if (recordingTimerRef.current) {
           clearInterval(recordingTimerRef.current);
         }
+        // 网络错误时静默处理，不显示提示
+        if (event.error === 'network') {
+          console.log('语音识别服务暂时不可用，请使用键盘输入');
+        }
       };
 
       recognition.onend = () => {
