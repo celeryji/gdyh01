@@ -303,9 +303,20 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
         <CardTitle className="text-sm flex items-center gap-1.5">
           <MessageCircle className="h-4 w-4 text-blue-600" />
           AI经营副驾
-          <span className="text-xs text-slate-400 font-normal">（帮您分析客户、生成营销话术、解答产品问题）</span>
         </CardTitle>
+        {customerName && (
+          <p className="text-xs text-slate-500">
+            正在为 <span className="font-medium text-slate-700">{customerName}</span> 提供服务
+          </p>
+        )}
       </CardHeader>
+
+      {/* 欢迎语 */}
+      <div className="px-3 pb-2 flex-shrink-0">
+        <p className="text-xs text-slate-500 leading-relaxed">
+          我可以帮您分析客户、生成营销话术、解答产品问题。
+        </p>
+      </div>
 
       {/* 快捷问题 */}
       <div className="px-3 pb-2 flex-shrink-0">
