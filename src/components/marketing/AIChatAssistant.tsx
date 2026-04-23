@@ -312,15 +312,15 @@ export function AIChatAssistant({ customerId, customerName }: AIChatAssistantPro
       </CardHeader>
 
       {/* 欢迎语 */}
-      <div className="px-3 pb-2 flex-shrink-0">
-        <p className="text-xs text-slate-500 leading-relaxed">
+      <div className="px-3 pb-1.5 flex-shrink-0">
+        <p className="text-xs text-slate-500">
           我可以帮您分析客户、生成营销话术、解答产品问题。
         </p>
       </div>
 
       {/* 快捷问题 */}
-      <div className="px-3 pb-2 flex-shrink-0">
-        <div className="flex items-center gap-1.5 mb-1.5">
+      <div className="px-3 pb-1.5 flex-shrink-0">
+        <div className="flex items-center gap-1.5 mb-1">
           <span className="text-xs text-slate-400">快捷问题</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
