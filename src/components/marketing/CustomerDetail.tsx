@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import {
   ArrowLeft,
   User,
@@ -21,6 +22,7 @@ import {
   ChevronRight,
   Sparkles,
   Image,
+  PieChart as PieChartIcon,
 } from 'lucide-react';
 import {
   Customer,
@@ -28,6 +30,7 @@ import {
   CustomerRecentChange,
   AIAssistantSuggestion,
   MarketingMaterial,
+  AssetAllocation,
 } from '@/types/marketing';
 import { PostMeetingFollowUp } from './PostMeetingFollowUp';
 import { useState } from 'react';
@@ -74,6 +77,9 @@ export function CustomerDetail({
     }
   };
 
+  // 图表颜色配置
+  const CHART_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+
   const formatAssets = (assets: number) => {
     return assets.toLocaleString('zh-CN');
   };
@@ -110,7 +116,7 @@ export function CustomerDetail({
       {/* 客户概览 */}
       <Card className="border-l-4 border-l-blue-500">
         <CardContent className="pt-6">
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between gap-6">
             <div className="flex items-start gap-4">
               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
                 <User className="h-8 w-8 text-white" />
@@ -150,6 +156,73 @@ export function CustomerDetail({
               </Badge>
             </div>
           </div>
+
+          {/* 资产配置图表 */}
+          {customer.assetAllocation && (
+            <div className="mt-6 pt-6 border-t">
+              <div className="flex items-center gap-2 mb-4">
+                <PieChartIcon className="h-5 w-5 text-blue-500" />
+                <h3 className="font-semibold text-gray-900">资产配置情况</h3>
+                <Badge variant="outline" className="ml-2">
+                  总计: {formatAssets(customer.totalAssets)}元
+                </Badge>
+              </div>
+              <div className="flex gap-6">
+                {/* 饼图 */}
+                <div className="w-48 h-40 flex-shrink-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={customer.assetAllocation.categories}
+                        dataKey="percentage"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={35}
+                        outerRadius={60}
+                        paddingAngle={2}
+                      >
+                        {customer.assetAllocation.categories.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        formatter={(value: number) => [`${value}%`, '占比']}
+                        contentStyle={{
+                          backgroundColor: 'white',
+                          border: '1px solid #e5e7eb',
+                          borderRadius: '8px',
+                          fontSize: '12px',
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                {/* 图例和概要 */}
+                <div className="flex-1">
+                  <div className="flex flex-wrap gap-3 mb-3">
+                    {customer.assetAllocation.categories.map((item, index) => (
+                      <div key={item.name} className="flex items-center gap-2">
+                        <div
+                          className="w-3 h-3 rounded-full"
+                          style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
+                        />
+                        <span className="text-sm text-gray-700">
+                          {item.name}: {item.percentage}% ({formatAssets(item.value)}元)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="bg-blue-50 rounded-lg p-3">
+                    <p className="text-sm text-blue-800">
+                      <span className="font-medium">配置分析：</span>
+                      {customer.assetAllocation.summary}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 

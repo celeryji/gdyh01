@@ -12,6 +12,17 @@ export interface Customer {
   investmentExperience: '1年以下' | '1-3年' | '3-5年' | '5年以上';
   preferredProducts: string[]; // 偏好产品
   custLevel: '钻石客户' | '金卡客户' | '普通客户';
+  assetAllocation?: AssetAllocation; // 资产配置
+}
+
+// 资产配置
+export interface AssetAllocation {
+  categories: {
+    name: string; // 类别名称
+    value: number; // 金额
+    percentage: number; // 占比
+  }[];
+  summary: string; // 概要说明
 }
 
 // 推荐案件

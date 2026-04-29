@@ -23,18 +23,36 @@ export const mockCustomers: Customer[] = [
     investmentExperience: '5年以上',
     preferredProducts: ['大额存单', '定期理财'],
     custLevel: '钻石客户',
+    assetAllocation: {
+      categories: [
+        { name: '固收类', value: 1680000, percentage: 60 },
+        { name: '现金管理', value: 560000, percentage: 20 },
+        { name: '权益类', value: 420000, percentage: 15 },
+        { name: '其他', value: 140000, percentage: 5 },
+      ],
+      summary: '资产以固收类为主（60%），风险较低，符合稳健型偏好，建议适度配置权益类产品提升收益',
+    },
   },
   {
     id: 'C002',
     name: '李婉清',
     phone: '139****1234',
     riskLevel: '平衡型',
-    totalAssets: 1500000,
-    lastContactDate: '2026-04-20',
+    totalAssets: 1560000,
+    lastContactDate: '2026-04-15',
     lastContactType: '微信',
     investmentExperience: '3-5年',
-    preferredProducts: ['基金', '混合理财'],
+    preferredProducts: ['基金定投', '阳光金'],
     custLevel: '金卡客户',
+    assetAllocation: {
+      categories: [
+        { name: '固收类', value: 624000, percentage: 40 },
+        { name: '现金管理', value: 312000, percentage: 20 },
+        { name: '权益类', value: 468000, percentage: 30 },
+        { name: '保险', value: 156000, percentage: 10 },
+      ],
+      summary: '股债均衡配置，风险收益平衡较好，当前市场建议维持现状，可适当关注基金定投机会',
+    },
   },
   {
     id: 'C003',
@@ -47,6 +65,15 @@ export const mockCustomers: Customer[] = [
     investmentExperience: '5年以上',
     preferredProducts: ['股票型基金', '权益类'],
     custLevel: '钻石客户',
+    assetAllocation: {
+      categories: [
+        { name: '固收类', value: 700000, percentage: 20 },
+        { name: '现金管理', value: 350000, percentage: 10 },
+        { name: '权益类', value: 2100000, percentage: 60 },
+        { name: '私募/另类产品', value: 350000, percentage: 10 },
+      ],
+      summary: '权益类占比高达60%，进攻型配置风格，近期市场波动建议关注基金净值变化，适时调整',
+    },
   },
   {
     id: 'C004',
@@ -59,6 +86,14 @@ export const mockCustomers: Customer[] = [
     investmentExperience: '1-3年',
     preferredProducts: ['国债', '结构性存款'],
     custLevel: '普通客户',
+    assetAllocation: {
+      categories: [
+        { name: '固收类', value: 560000, percentage: 70 },
+        { name: '现金管理', value: 200000, percentage: 25 },
+        { name: '权益类', value: 40000, percentage: 5 },
+      ],
+      summary: '高度保守配置，固收类占比70%，风险极低，符合保守型风险偏好，可关注国债和大额存单机会',
+    },
   },
   {
     id: 'C005',
@@ -71,6 +106,15 @@ export const mockCustomers: Customer[] = [
     investmentExperience: '3-5年',
     preferredProducts: ['固收+', '养老理财'],
     custLevel: '金卡客户',
+    assetAllocation: {
+      categories: [
+        { name: '固收类', value: 1200000, percentage: 60 },
+        { name: '现金管理', value: 400000, percentage: 20 },
+        { name: '权益类', value: 300000, percentage: 15 },
+        { name: '保险', value: 100000, percentage: 5 },
+      ],
+      summary: '固收为主、适度权益的稳健配置，建议关注固收+产品提升组合收益，同时保持流动性充足',
+    },
   },
 ];
 
